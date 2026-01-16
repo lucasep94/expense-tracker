@@ -1,0 +1,144 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { ExpenseRow, ExpenseInsert as DbExpenseInsert } from '@/lib/supabase/database.types';
+import { ExpenseInsert } from '@/lib/types';
+
+export function useExpenses(userId: string | undefined) {
+  const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const supabase = createClient();
+
+  // Fetch expenses
+  const fetchExpenses = useCallback(async () => {
+    if (!userId) {
+      setExpenses([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    const { data, error: fetchError } = await supabase
+      .from('expenses')
+      .select('*')
+      .eq('user_id', userId)
+      .order('date', { ascending: false });
+
+    if (fetchError) {
+      setError(fetchError.message);
+      setExpenses([]);
+    } else {
+      setExpenses(data ?? []);
+    }
+    setLoading(false);
+  }, [userId, supabase]);
+
+  // Add expense
+  const addExpense = useCallback(async (expense: ExpenseInsert) => {
+    if (!userId) return { error: 'Not authenticated' };
+
+    const insertData: DbExpenseInsert = {
+      user_id: userId,
+      description: expense.description,
+      amount: expense.amount,
+      category: expense.category,
+      date: expense.date,
+      is_recurring: expense.is_recurring ?? false,
+    };
+
+    const { data, error: insertError } = await supabase
+      .from('expenses')
+      .insert(insertData)
+      .select()
+      .single();
+
+    if (insertError) {
+      return { error: insertError.message };
+    }
+
+    setExpenses(prev => [data, ...prev]);
+    return { data };
+  }, [userId, supabase]);
+
+  // Delete expense
+  const deleteExpense = useCallback(async (expenseId: string) => {
+    const { error: deleteError } = await supabase
+      .from('expenses')
+      .delete()
+      .eq('id', expenseId);
+
+    if (deleteError) {
+      return { error: deleteError.message };
+    }
+
+    setExpenses(prev => prev.filter(e => e.id !== expenseId));
+    return { success: true };
+  }, [supabase]);
+
+  // Update expense
+  const updateExpense = useCallback(async (expenseId: string, updates: Partial<ExpenseInsert>) => {
+    const { data, error: updateError } = await supabase
+      .from('expenses')
+      .update(updates)
+      .eq('id', expenseId)
+      .select()
+      .single();
+
+    if (updateError) {
+      return { error: updateError.message };
+    }
+
+    setExpenses(prev => prev.map(e => e.id === expenseId ? data : e));
+    return { data };
+  }, [supabase]);
+
+  // Calculate monthly stats
+  const getMonthlyStats = useCallback(() => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+    const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+
+    const currentMonthExpenses = expenses.filter(e => {
+      const date = new Date(e.date);
+      return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+    });
+
+    const lastMonthExpenses = expenses.filter(e => {
+      const date = new Date(e.date);
+      return date.getMonth() === lastMonth && date.getFullYear() === lastMonthYear;
+    });
+
+    const currentTotal = currentMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
+    const lastTotal = lastMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
+
+    const percentageChange = lastTotal === 0 
+      ? 0 
+      : Math.round(((currentTotal - lastTotal) / lastTotal) * 100);
+
+    return {
+      total: currentTotal,
+      percentageChange,
+    };
+  }, [expenses]);
+
+  useEffect(() => {
+    fetchExpenses();
+  }, [fetchExpenses]);
+
+  return {
+    expenses,
+    loading,
+    error,
+    addExpense,
+    deleteExpense,
+    updateExpense,
+    refetch: fetchExpenses,
+    getMonthlyStats,
+  };
+}
