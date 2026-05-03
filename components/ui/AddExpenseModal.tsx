@@ -1,10 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { X } from 'lucide-react';
 import { ExpenseCategory, CATEGORY_CONFIG, CATEGORIES, ExpenseInsert } from '@/lib/types';
-import { CategoryIcon } from '@/components/icons/CategoryIcon';
-import { cn } from '@/lib/utils';
 
 interface AddExpenseModalProps {
   isOpen: boolean;
@@ -13,190 +10,179 @@ interface AddExpenseModalProps {
   isLoading?: boolean;
 }
 
+const SERIF: React.CSSProperties = {
+  fontFamily: 'var(--font-instrument-serif)',
+  fontStyle: 'italic',
+};
+
 export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading }: AddExpenseModalProps) {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<ExpenseCategory>('food');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [isRecurring, setIsRecurring] = useState(false);
+  const [type, setType] = useState<'expense' | 'income'>('expense');
+  const [note, setNote] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = () => {
     if (!description || !amount || parseFloat(amount) <= 0) return;
-    
     onSubmit({
       description,
       amount: parseFloat(amount),
       category,
-      date: new Date(date).toISOString(),
-      is_recurring: isRecurring,
+      date: new Date(date + 'T12:00:00').toISOString(),
+      is_recurring: false,
     });
-    
-    // Reset form
+    resetForm();
+  };
+
+  const resetForm = () => {
     setDescription('');
     setAmount('');
     setCategory('food');
     setDate(new Date().toISOString().split('T')[0]);
-    setIsRecurring(false);
+    setType('expense');
+    setNote('');
+  };
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
   };
 
   if (!isOpen) return null;
 
+  const canSave = description.trim() && amount && parseFloat(amount) > 0;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
-      {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      
-      {/* Modal */}
-      <div className="relative w-full max-w-lg bg-bg-card rounded-t-3xl p-6 pb-8 animate-slide-up">
-        {/* Handle */}
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-bg-elevated rounded-full" />
-        
+    <div
+      className="fixed inset-0 z-50 flex flex-col bg-[#F5F5F5]"
+      style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}
+    >
+      <div className="h-full max-w-[390px] mx-auto flex flex-col w-full">
+
         {/* Header */}
-        <div className="flex items-center justify-between mb-6 mt-2">
-          <h2 className="text-xl font-bold text-text-primary">Add Expense</h2>
-          <button 
-            onClick={onClose}
-            className="p-2 rounded-full hover:bg-bg-elevated transition-colors"
-          >
-            <X className="w-5 h-5 text-text-secondary" />
+        <div className="bg-black flex items-center gap-3 px-5 shrink-0" style={{ height: 56 }}>
+          <button onClick={handleClose} className="text-white text-xl leading-none" aria-label="Go back">
+            ←
           </button>
+          <span style={SERIF} className="text-white text-[22px] leading-none">Add Expense</span>
         </div>
-        
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-text-secondary mb-2">
-              Description
-            </label>
+
+        {/* Hero — Amount */}
+        <div className="bg-black flex flex-col justify-center px-5 py-7 shrink-0 gap-2.5" style={{ minHeight: 180 }}>
+          <p className="text-[#555555] text-[9px] font-medium tracking-[1.5px]">AMOUNT</p>
+          <div className="flex items-end">
+            <span style={SERIF} className="text-white text-[60px] leading-none mr-0.5">$</span>
             <input
               type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g., Whole Foods Market"
-              className="w-full px-4 py-3 bg-bg-input rounded-xl text-text-primary 
-                         placeholder:text-text-muted border border-transparent
-                         focus:border-primary focus:outline-none transition-colors"
-              required
+              inputMode="decimal"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
+              placeholder="0.00"
+              className="bg-transparent text-white text-[60px] leading-none flex-1 outline-none border-none placeholder:text-[#333333] min-w-0"
+              style={SERIF}
+              autoFocus
             />
           </div>
-          
-          {/* Amount */}
-          <div>
-            <label className="block text-sm font-medium text-text-secondary mb-2">
-              Amount
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-medium">
-                $
-              </span>
+          <div className="h-[2px] w-14 bg-[#333333]" />
+        </div>
+
+        {/* Form */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="bg-white flex flex-col">
+
+            {/* Description */}
+            <div className="flex items-center px-5" style={{ height: 56 }}>
+              <span className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] w-[90px] shrink-0">DESCRIPTION</span>
               <input
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
-                step="0.01"
-                min="0"
-                className="w-full pl-8 pr-4 py-3 bg-bg-input rounded-xl text-text-primary 
-                           placeholder:text-text-muted border border-transparent
-                           focus:border-primary focus:outline-none transition-colors"
-                required
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="e.g. Lunch at café"
+                className="flex-1 text-[#111111] text-[13px] bg-transparent border-none outline-none placeholder:text-[#CCCCCC]"
               />
             </div>
-          </div>
-          
-          {/* Category */}
-          <div>
-            <label className="block text-sm font-medium text-text-secondary mb-3">
-              Category
-            </label>
-            <div className="grid grid-cols-4 gap-2">
-              {CATEGORIES.map((cat) => {
-                const config = CATEGORY_CONFIG[cat];
-                const isSelected = category === cat;
-                
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategory(cat)}
-                    className={cn(
-                      'flex flex-col items-center gap-2 p-3 rounded-xl transition-all',
-                      isSelected 
-                        ? 'bg-primary/20 border-2 border-primary' 
-                        : 'bg-bg-input border-2 border-transparent hover:bg-bg-elevated'
-                    )}
-                  >
-                    <CategoryIcon 
-                      category={cat} 
-                      className={cn(
-                        'w-5 h-5',
-                        isSelected ? 'text-primary' : 'text-text-secondary'
-                      )} 
-                    />
-                    <span className={cn(
-                      'text-xs font-medium',
-                      isSelected ? 'text-primary' : 'text-text-secondary'
-                    )}>
-                      {config.label}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="h-px bg-[#F2F2F2]" />
+
+            {/* Category */}
+            <div className="flex items-center px-5" style={{ height: 56 }}>
+              <span className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] w-[90px] shrink-0">CATEGORY</span>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
+                className="flex-1 text-[#111111] text-[13px] bg-transparent border-none outline-none appearance-none"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{CATEGORY_CONFIG[cat].label}</option>
+                ))}
+              </select>
+              <span className="text-[#CCCCCC] text-xl ml-2">›</span>
             </div>
-          </div>
-          
-          {/* Date */}
-          <div>
-            <label className="block text-sm font-medium text-text-secondary mb-2">
-              Date
-            </label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full px-4 py-3 bg-bg-input rounded-xl text-text-primary 
-                         border border-transparent
-                         focus:border-primary focus:outline-none transition-colors"
-            />
-          </div>
-          
-          {/* Recurring Toggle */}
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-text-secondary">
-              Recurring expense (Auto-pay)
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsRecurring(!isRecurring)}
-              className={cn(
-                'w-12 h-7 rounded-full transition-colors relative',
-                isRecurring ? 'bg-primary' : 'bg-bg-input'
-              )}
-            >
-              <span 
-                className={cn(
-                  'absolute top-1 w-5 h-5 rounded-full bg-white transition-transform',
-                  isRecurring ? 'translate-x-6' : 'translate-x-1'
-                )}
+            <div className="h-px bg-[#F2F2F2]" />
+
+            {/* Date */}
+            <div className="flex items-center px-5" style={{ height: 56 }}>
+              <span className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] w-[90px] shrink-0">DATE</span>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="flex-1 text-[#111111] text-[13px] bg-transparent border-none outline-none"
               />
-            </button>
+            </div>
+            <div className="h-px bg-[#F2F2F2]" />
+
+            {/* Type Toggle */}
+            <div className="flex items-center px-5" style={{ height: 56 }}>
+              <span className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] w-[90px] shrink-0">TYPE</span>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setType('expense')}
+                  className={`px-[14px] py-[6px] text-[9px] font-semibold tracking-[0.5px] transition-colors ${
+                    type === 'expense' ? 'bg-black text-white' : 'text-[#AAAAAA]'
+                  }`}
+                >
+                  EXPENSE
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setType('income')}
+                  className={`px-[14px] py-[6px] text-[9px] font-semibold tracking-[0.5px] transition-colors ${
+                    type === 'income' ? 'bg-black text-white' : 'text-[#AAAAAA]'
+                  }`}
+                >
+                  INCOME
+                </button>
+              </div>
+            </div>
+            <div className="h-px bg-[#F2F2F2]" />
+
+            {/* Note */}
+            <div className="flex items-center px-5" style={{ height: 56 }}>
+              <span className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] w-[90px] shrink-0">NOTE</span>
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Add a note..."
+                className="flex-1 text-[#111111] text-[13px] bg-transparent border-none outline-none placeholder:text-[#CCCCCC]"
+              />
+            </div>
+
           </div>
-          
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={isLoading || !description || !amount}
-            className="w-full py-4 bg-primary text-bg-base font-semibold rounded-xl
-                       hover:bg-primary-light active:scale-[0.98] transition-all
-                       disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? 'Adding...' : 'Add Expense'}
-          </button>
-        </form>
+        </div>
+
+        {/* Save Button */}
+        <button
+          onClick={handleSave}
+          disabled={isLoading || !canSave}
+          className="bg-black text-white flex items-center justify-center text-[14px] font-semibold shrink-0 disabled:opacity-40 transition-opacity"
+          style={{ height: 56 }}
+        >
+          {isLoading ? 'Saving...' : 'Save Expense'}
+        </button>
+
       </div>
     </div>
   );

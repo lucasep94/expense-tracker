@@ -1,146 +1,284 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Header } from '@/components/ui/Header';
-import { SpendingSummary } from '@/components/ui/SpendingSummary';
-import { CategoryFilter } from '@/components/ui/CategoryFilter';
-import { ExpenseList } from '@/components/ui/ExpenseList';
-import { FloatingActionButton } from '@/components/ui/FloatingActionButton';
-import { BottomNav } from '@/components/ui/BottomNav';
-import { AddExpenseModal } from '@/components/ui/AddExpenseModal';
 import { AuthForm } from '@/components/auth/AuthForm';
+import { AddExpenseModal } from '@/components/ui/AddExpenseModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useExpenses } from '@/hooks/useExpenses';
-import { ExpenseCategory, ExpenseInsert } from '@/lib/types';
-import { getMonthName } from '@/lib/utils';
-import { LogOut, Loader2 } from 'lucide-react';
+import { ExpenseInsert, CATEGORY_CONFIG } from '@/lib/types';
+import { formatCurrency } from '@/lib/utils';
+import { Loader2 } from 'lucide-react';
 
-type Tab = 'home' | 'analytics' | 'settings';
+type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings';
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'dashboard', label: 'DASHBOARD' },
+  { id: 'expenses', label: 'EXPENSES' },
+  { id: 'reports', label: 'REPORTS' },
+  { id: 'settings', label: 'SETTINGS' },
+];
+
+function formatTxDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+const SERIF: React.CSSProperties = {
+  fontFamily: 'var(--font-instrument-serif)',
+  fontStyle: 'italic',
+};
 
 export default function Home() {
   const { user, loading: authLoading, signIn, signUp, signOut } = useAuth();
-  const { 
-    expenses, 
-    loading: expensesLoading, 
-    addExpense, 
-    getMonthlyStats 
-  } = useExpenses(user?.id);
-  
-  const [activeTab, setActiveTab] = useState<Tab>('home');
-  const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | 'all'>('all');
+  const { expenses, loading: expensesLoading, addExpense, getMonthlyStats } = useExpenses(user?.id);
+
+  const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddingExpense, setIsAddingExpense] = useState(false);
-  
+
   const stats = getMonthlyStats();
 
   const handleAddExpense = useCallback(async (newExpense: ExpenseInsert) => {
     setIsAddingExpense(true);
     const result = await addExpense(newExpense);
     setIsAddingExpense(false);
-    
-    if (!result.error) {
-      setIsModalOpen(false);
-    }
+    if (!result.error) setIsModalOpen(false);
   }, [addExpense]);
 
-  const handleSignOut = useCallback(async () => {
-    await signOut();
-  }, [signOut]);
+  const monthLabel = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
-  // Loading state
   if (authLoading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-bg-base">
-        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      <div className="min-h-dvh flex items-center justify-center bg-[#F5F5F5]">
+        <Loader2 className="w-8 h-8 animate-spin text-black" />
       </div>
     );
   }
 
-  // Not authenticated - show auth form
   if (!user) {
     return <AuthForm onSignIn={signIn} onSignUp={signUp} />;
   }
 
-  // Authenticated - show main app
+  const recentExpenses = expenses.slice(0, 5);
+
+  const headerTitle = activeTab === 'dashboard' ? 'Dashboard'
+    : activeTab === 'expenses' ? 'Expenses'
+    : activeTab === 'reports' ? 'Reports'
+    : 'Settings';
+
   return (
-    <div className="min-h-dvh bg-bg-base max-w-lg mx-auto relative">
-      {/* Background gradient */}
-      <div 
-        className="absolute top-0 left-0 right-0 h-80 pointer-events-none"
-        style={{
-          background: 'linear-gradient(180deg, hsl(var(--primary-hue), 40%, 15%) 0%, var(--bg-base) 100%)',
-        }}
-      />
-      
-      {/* Content */}
-      <div className="relative">  
-        
-        {activeTab === 'home' && (
+    <div
+      className="h-dvh max-w-[390px] mx-auto flex flex-col"
+      style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}
+    >
+      {/* ── Header ── */}
+      <header className="bg-black flex items-center px-5 shrink-0" style={{ height: 56 }}>
+        <h1 style={SERIF} className="text-white text-[22px] leading-none">
+          {headerTitle}
+        </h1>
+        <div className="flex-1" />
+        {activeTab === 'dashboard' && (
           <>
+            <span className="text-[#555555] text-[11px] mr-3">{monthLabel}</span>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="bg-white text-black text-[12px] font-semibold px-[14px] py-[6px]"
+            >
+              + Add
+            </button>
+          </>
+        )}
+        {activeTab === 'expenses' && (
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="bg-white text-black text-[12px] font-semibold px-[14px] py-[6px]"
+          >
+            + Add
+          </button>
+        )}
+      </header>
+
+      {/* ── Scrollable Content ── */}
+      <main className="flex-1 overflow-y-auto bg-[#F5F5F5]">
+
+        {/* Dashboard Tab */}
+        {activeTab === 'dashboard' && (
+          <div className="px-5 py-5 flex flex-col gap-4">
             {expensesLoading ? (
               <div className="flex items-center justify-center py-20">
-                <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                <Loader2 className="w-8 h-8 animate-spin text-black" />
               </div>
             ) : (
               <>
-                <SpendingSummary 
-                  total={stats.total} 
-                  percentageChange={stats.percentageChange} 
-                />
-                
-                <CategoryFilter 
-                  selectedCategory={selectedCategory}
-                  onSelectCategory={setSelectedCategory}
-                />
-                
-                <ExpenseList 
-                  expenses={expenses}
-                  filter={selectedCategory}
-                  onViewAll={() => console.log('View all clicked')}
-                  onExpenseClick={(expense) => console.log('Expense clicked:', expense)}
-                />
+                {/* Balance Card */}
+                <div className="bg-white p-5 flex flex-col gap-2">
+                  <p className="text-[#AAAAAA] text-[9px] font-medium tracking-[1.5px]">TOTAL SPENDING</p>
+                  <p style={SERIF} className="text-black text-[38px] leading-none">
+                    {formatCurrency(stats.total)}
+                  </p>
+                  <p className="text-[#888888] text-[11px]">
+                    {stats.percentageChange > 0 ? '↑' : stats.percentageChange < 0 ? '↓' : '→'}{' '}
+                    {Math.abs(stats.percentageChange)}% from last month
+                  </p>
+                </div>
+
+                {/* Mini Row */}
+                <div className="flex gap-3">
+                  <div className="flex-1 bg-white p-4 flex flex-col gap-1.5">
+                    <p className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px]">INCOME</p>
+                    <p style={SERIF} className="text-black text-[22px] leading-none">$0.00</p>
+                    <p className="text-[#AAAAAA] text-[10px]">—</p>
+                  </div>
+                  <div className="flex-1 bg-white p-4 flex flex-col gap-1.5">
+                    <p className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px]">EXPENSES</p>
+                    <p style={SERIF} className="text-black text-[22px] leading-none">
+                      {formatCurrency(stats.total)}
+                    </p>
+                    <p className={`text-[10px] ${stats.percentageChange > 0 ? 'text-red-600' : 'text-green-700'}`}>
+                      {stats.percentageChange !== 0
+                        ? `${stats.percentageChange > 0 ? '↑' : '↓'} ${Math.abs(stats.percentageChange)}%`
+                        : '—'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Transactions Card */}
+                <div className="bg-white flex flex-col">
+                  <div className="flex items-center px-5 py-4">
+                    <h2 className="text-black text-[14px] font-semibold">Recent Transactions</h2>
+                    <div className="flex-1" />
+                    <button
+                      onClick={() => setActiveTab('expenses')}
+                      className="text-[#999999] text-[11px]"
+                    >
+                      See all →
+                    </button>
+                  </div>
+                  <div className="h-px bg-[#E8E8E8]" />
+
+                  {recentExpenses.length === 0 ? (
+                    <p className="text-[#AAAAAA] text-sm text-center py-10">No transactions yet</p>
+                  ) : (
+                    <div>
+                      {recentExpenses.map((expense, idx) => (
+                        <div key={expense.id}>
+                          <div className="flex items-center gap-3 px-5 py-3">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[#111111] text-[13px] font-medium truncate">
+                                {expense.description}
+                              </p>
+                              <p className="text-[#AAAAAA] text-[10px]">
+                                {CATEGORY_CONFIG[expense.category].label} · {formatTxDate(expense.date)}
+                              </p>
+                            </div>
+                            <p className="text-black text-[13px] font-semibold shrink-0">
+                              −{formatCurrency(expense.amount)}
+                            </p>
+                          </div>
+                          {idx < recentExpenses.length - 1 && (
+                            <div className="h-px bg-[#F0F0F0]" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </>
             )}
-          </>
-        )}
-        
-        {activeTab === 'analytics' && (
-          <div className="px-5 py-12 text-center">
-            <p className="text-text-secondary">Analytics coming soon...</p>
           </div>
         )}
-        
-        {activeTab === 'settings' && (
-          <div className="px-5 py-8">
-            <h2 className="text-xl font-bold text-text-primary mb-6">Settings</h2>
-            
-            {/* User info */}
-            <div className="bg-bg-card rounded-2xl p-4 mb-4">
-              <p className="text-text-secondary text-sm">Signed in as</p>
-              <p className="text-text-primary font-medium">{user.email}</p>
+
+        {/* Expenses Tab */}
+        {activeTab === 'expenses' && (
+          <div className="px-5 py-5 flex flex-col gap-4">
+            <div className="bg-white flex flex-col">
+              <div className="flex items-center px-5 py-4">
+                <h2 className="text-black text-[14px] font-semibold">All Expenses</h2>
+                <div className="flex-1" />
+                <p className="text-[#AAAAAA] text-[11px]">{expenses.length} total</p>
+              </div>
+              <div className="h-px bg-[#E8E8E8]" />
+              {expensesLoading ? (
+                <div className="flex items-center justify-center py-10">
+                  <Loader2 className="w-6 h-6 animate-spin text-black" />
+                </div>
+              ) : expenses.length === 0 ? (
+                <p className="text-[#AAAAAA] text-sm text-center py-10">No expenses yet</p>
+              ) : (
+                <div>
+                  {expenses.map((expense, idx) => (
+                    <div key={expense.id}>
+                      <div className="flex items-center gap-3 px-5 py-3">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[#111111] text-[13px] font-medium truncate">
+                            {expense.description}
+                          </p>
+                          <p className="text-[#AAAAAA] text-[10px]">
+                            {CATEGORY_CONFIG[expense.category].label} · {formatTxDate(expense.date)}
+                          </p>
+                        </div>
+                        <p className="text-black text-[13px] font-semibold shrink-0">
+                          −{formatCurrency(expense.amount)}
+                        </p>
+                      </div>
+                      {idx < expenses.length - 1 && (
+                        <div className="h-px bg-[#F0F0F0]" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            
-            {/* Sign out */}
+          </div>
+        )}
+
+        {/* Reports Tab */}
+        {activeTab === 'reports' && (
+          <div className="flex items-center justify-center py-20">
+            <p className="text-[#AAAAAA] text-sm">Reports coming soon</p>
+          </div>
+        )}
+
+        {/* Settings Tab */}
+        {activeTab === 'settings' && (
+          <div className="px-5 py-5 flex flex-col gap-3">
+            <div className="bg-white">
+              <div className="px-5 py-4">
+                <p className="text-[#AAAAAA] text-[9px] font-medium tracking-[1.5px] mb-1">SIGNED IN AS</p>
+                <p className="text-[#111111] text-[13px]">{user.email}</p>
+              </div>
+            </div>
             <button
-              onClick={handleSignOut}
-              className="w-full flex items-center justify-center gap-2 py-4 bg-bg-card text-red-400 font-medium rounded-2xl hover:bg-bg-elevated transition-colors"
+              onClick={() => signOut()}
+              className="bg-white px-5 py-4 text-left text-red-500 text-[13px] font-medium"
             >
-              <LogOut className="w-5 h-5" />
               Sign Out
             </button>
           </div>
         )}
-      </div>
-      
-      {activeTab === 'home' && (
-        <FloatingActionButton onClick={() => setIsModalOpen(true)} />
-      )}
-      
-      <BottomNav 
-        activeTab={activeTab} 
-        onTabChange={setActiveTab} 
-      />
-      
+      </main>
+
+      {/* ── Tab Bar ── */}
+      <nav
+        className="shrink-0 bg-white border-t border-[#E8E8E8] flex"
+        style={{ height: 70 }}
+      >
+        {TABS.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 flex items-center justify-center text-[9px] tracking-[0.5px] transition-colors ${
+                isActive ? 'bg-black text-white font-semibold' : 'text-[#AAAAAA] font-medium'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* ── Add Expense Modal ── */}
       <AddExpenseModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

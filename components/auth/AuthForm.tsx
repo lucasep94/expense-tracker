@@ -1,13 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 interface AuthFormProps {
   onSignIn: (email: string, password: string) => Promise<{ error?: { message: string } | null }>;
   onSignUp: (email: string, password: string) => Promise<{ error?: { message: string } | null }>;
 }
+
+const SERIF: React.CSSProperties = {
+  fontFamily: 'var(--font-instrument-serif)',
+  fontStyle: 'italic',
+};
 
 export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
   const [isLogin, setIsLogin] = useState(true);
@@ -24,7 +28,7 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
     setSuccess(null);
     setLoading(true);
 
-    const result = isLogin 
+    const result = isLogin
       ? await onSignIn(email, password)
       : await onSignUp(email, password);
 
@@ -38,111 +42,113 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col items-center justify-center px-6 py-12 bg-bg-base">
-      {/* Background gradient */}
-      <div 
-        className="absolute top-0 left-0 right-0 h-1/2 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse at top, hsl(var(--primary-hue), 40%, 20%) 0%, transparent 70%)',
-        }}
-      />
-      
-      <div className="relative w-full max-w-sm">
-        {/* Logo/Title */}
-        <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <span className="text-3xl">💰</span>
+    <div className="min-h-dvh flex flex-col bg-[#F5F5F5]" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>
+      {/* Black header bar */}
+      <header className="bg-black flex items-center px-5 shrink-0" style={{ height: 56 }}>
+        <h1 style={SERIF} className="text-white text-[22px] leading-none">
+          Expense Tracker
+        </h1>
+      </header>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col items-center justify-center px-5 py-10">
+        <div className="w-full max-w-[390px]">
+          {/* Title */}
+          <div className="mb-6">
+            <p className="text-[#AAAAAA] text-[9px] font-medium tracking-[1.5px] mb-2">
+              {isLogin ? 'WELCOME BACK' : 'CREATE ACCOUNT'}
+            </p>
+            <h2 style={SERIF} className="text-black text-[32px] leading-none">
+              {isLogin ? 'Sign in' : 'Sign up'}
+            </h2>
           </div>
-          <h1 className="text-2xl font-bold text-text-primary">Expense Tracker</h1>
-          <p className="text-text-secondary mt-2">
-            {isLogin ? 'Welcome back!' : 'Create your account'}
+
+          {/* Form card */}
+          <div className="bg-white">
+            <form onSubmit={handleSubmit}>
+              {/* Email field */}
+              <div className="px-5 pt-5 pb-4 border-b border-[#F0F0F0]">
+                <label className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] block mb-2">
+                  EMAIL
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  className="w-full text-[#111111] text-[14px] placeholder:text-[#CCCCCC] bg-transparent outline-none"
+                  required
+                />
+              </div>
+
+              {/* Password field */}
+              <div className="px-5 pt-4 pb-5 relative">
+                <label className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] block mb-2">
+                  PASSWORD
+                </label>
+                <div className="flex items-center">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="flex-1 text-[#111111] text-[14px] placeholder:text-[#CCCCCC] bg-transparent outline-none"
+                    required
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="text-[#AAAAAA] hover:text-[#111111] transition-colors ml-3 shrink-0"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Error */}
+              {error && (
+                <div className="mx-5 mb-4 px-4 py-3 bg-red-50 border-l-2 border-red-400 text-red-600 text-[12px]">
+                  {error}
+                </div>
+              )}
+
+              {/* Success */}
+              {success && (
+                <div className="mx-5 mb-4 px-4 py-3 bg-[#F5F5F5] border-l-2 border-black text-[#111111] text-[12px]">
+                  {success}
+                </div>
+              )}
+
+              {/* Submit button */}
+              <div className="px-5 pb-5">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-black text-white text-[12px] font-semibold py-4 flex items-center justify-center gap-2 hover:bg-[#222222] active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isLogin ? 'SIGN IN' : 'CREATE ACCOUNT'}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Toggle */}
+          <p className="mt-4 text-[#AAAAAA] text-[11px] text-center">
+            {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
+            <button
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setError(null);
+                setSuccess(null);
+              }}
+              className="text-[#111111] font-semibold hover:underline transition-all"
+            >
+              {isLogin ? 'Sign up' : 'Sign in'}
+            </button>
           </p>
         </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Email */}
-          <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email address"
-              className="w-full pl-12 pr-4 py-4 bg-bg-card rounded-xl text-text-primary 
-                         placeholder:text-text-muted border border-bg-elevated
-                         focus:border-primary focus:outline-none transition-colors"
-              required
-            />
-          </div>
-
-          {/* Password */}
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full pl-12 pr-12 py-4 bg-bg-card rounded-xl text-text-primary 
-                         placeholder:text-text-muted border border-bg-elevated
-                         focus:border-primary focus:outline-none transition-colors"
-              required
-              minLength={6}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary"
-            >
-              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-            </button>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm">
-              {error}
-            </div>
-          )}
-
-          {/* Success */}
-          {success && (
-            <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl text-primary-light text-sm">
-              {success}
-            </div>
-          )}
-
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className={cn(
-              'w-full py-4 bg-primary text-bg-base font-semibold rounded-xl',
-              'hover:bg-primary-light active:scale-[0.98] transition-all',
-              'disabled:opacity-50 disabled:cursor-not-allowed',
-              'flex items-center justify-center gap-2'
-            )}
-          >
-            {loading && <Loader2 className="w-5 h-5 animate-spin" />}
-            {isLogin ? 'Sign In' : 'Create Account'}
-          </button>
-        </form>
-
-        {/* Toggle */}
-        <p className="text-center mt-6 text-text-secondary">
-          {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
-          <button
-            onClick={() => {
-              setIsLogin(!isLogin);
-              setError(null);
-              setSuccess(null);
-            }}
-            className="text-primary-light hover:text-primary font-medium transition-colors"
-          >
-            {isLogin ? 'Sign Up' : 'Sign In'}
-          </button>
-        </p>
       </div>
     </div>
   );
