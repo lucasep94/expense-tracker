@@ -8,25 +8,25 @@ interface CategoryFilterProps {
   onSelectCategory: (category: ExpenseCategory | 'all') => void;
 }
 
-const categories: (ExpenseCategory | 'all')[] = ['all', 'food', 'transport', 'bills'];
+const categories: (ExpenseCategory | 'all')[] = ['all', 'food', 'transport', 'bills', 'shopping', 'entertainment', 'health', 'other'];
 
 export function CategoryFilter({ selectedCategory, onSelectCategory }: CategoryFilterProps) {
   return (
-    <div className="px-5 mb-6 animate-fade-in stagger-1">
-      <div className="flex gap-2 overflow-x-auto pb-2 -mx-5 px-5 scrollbar-hide">
+    <div className="overflow-x-auto scrollbar-hide">
+      <div className="flex gap-[6px] pb-1" style={{ width: 'max-content' }}>
         {categories.map((category) => {
           const isSelected = selectedCategory === category;
           const label = category === 'all' ? 'All' : CATEGORY_CONFIG[category].label;
-          
+
           return (
             <button
               key={category}
               onClick={() => onSelectCategory(category)}
               className={cn(
-                'px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200',
+                'px-3 py-[5px] rounded-2xl text-[12px] font-medium whitespace-nowrap transition-all duration-[120ms]',
                 isSelected
-                  ? 'bg-text-primary text-bg-base shadow-lg'
-                  : 'bg-bg-elevated text-text-secondary hover:bg-bg-input hover:text-text-primary'
+                  ? 'bg-[var(--color-ink)] text-white border border-transparent'
+                  : 'bg-transparent text-[var(--color-body)] border border-[var(--color-rule)]'
               )}
             >
               {label}

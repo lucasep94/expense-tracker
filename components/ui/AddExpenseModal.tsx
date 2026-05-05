@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { ExpenseCategory, CATEGORY_CONFIG, CATEGORIES, ExpenseInsert } from '@/lib/types';
+import { ExpenseCategory, ExpenseType, CATEGORY_CONFIG, CATEGORIES, ExpenseInsert } from '@/lib/types';
 
 interface AddExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (expense: ExpenseInsert) => void;
   isLoading?: boolean;
+  initialType?: 'expense' | 'income' | 'transfer';
 }
 
 const SERIF: React.CSSProperties = {
@@ -15,21 +16,23 @@ const SERIF: React.CSSProperties = {
   fontStyle: 'italic',
 };
 
-export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading }: AddExpenseModalProps) {
+export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialType }: AddExpenseModalProps) {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<ExpenseCategory>('food');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [type, setType] = useState<'expense' | 'income'>('expense');
+  const [type, setType] = useState<ExpenseType>(initialType === 'income' ? 'income' : 'expense');
   const [note, setNote] = useState('');
 
   const handleSave = () => {
     if (!description || !amount || parseFloat(amount) <= 0) return;
+    const rawAmount = parseFloat(amount);
     onSubmit({
       description,
-      amount: parseFloat(amount),
+      amount: rawAmount,
       category,
       date: new Date(date + 'T12:00:00').toISOString(),
+      type,
       is_recurring: false,
     });
     resetForm();
