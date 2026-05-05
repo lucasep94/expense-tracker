@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { useTheme } from '@/contexts/ThemeContext';
 import { Search, Loader2 } from 'lucide-react';
 import { AuthForm } from '@/components/auth/AuthForm';
 import { AddExpenseModal } from '@/components/ui/AddExpenseModal';
@@ -74,6 +75,7 @@ export default function Home() {
   const { expenses, loading: expensesLoading, addExpense, deleteExpense, getMonthlyStats, getSparklineData } = useExpenses(user?.id);
 
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
+  const { theme, setTheme } = useTheme();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddingExpense, setIsAddingExpense] = useState(false);
   const [fabExpanded, setFabExpanded] = useState(false);
@@ -418,6 +420,35 @@ export default function Home() {
                 Signed in as
               </p>
               <p style={{ fontSize: 13, color: 'var(--color-ink)' }}>{user.email}</p>
+            </div>
+            <div style={{ border: '1px solid var(--color-rule)', borderRadius: 10, padding: '14px 16px' }}>
+              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-muted)', letterSpacing: '0.6px', textTransform: 'uppercase', marginBottom: 12 }}>
+                Appearance
+              </p>
+              <div style={{ display: 'flex', gap: 8 }}>
+                {(['light', 'system', 'dark'] as const).map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => setTheme(option)}
+                    style={{
+                      flex: 1,
+                      padding: '8px 0',
+                      borderRadius: 6,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      letterSpacing: '0.4px',
+                      textTransform: 'uppercase',
+                      cursor: 'pointer',
+                      transition: 'background 120ms, color 120ms, border-color 120ms',
+                      border: theme === option ? '1px solid var(--color-ink)' : '1px solid var(--color-rule)',
+                      background: theme === option ? 'var(--color-ink)' : 'transparent',
+                      color: theme === option ? 'var(--color-paper)' : 'var(--color-muted)',
+                    }}
+                  >
+                    {option === 'system' ? 'Auto' : option === 'light' ? 'Light' : 'Dark'}
+                  </button>
+                ))}
+              </div>
             </div>
             <button
               onClick={() => signOut()}

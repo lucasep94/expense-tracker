@@ -30,7 +30,7 @@ function MiniActionRow({ label, Icon, onClick }: MiniActionRowProps) {
           fontSize: 12,
           fontWeight: 500,
           color: 'var(--color-ink)',
-          background: '#ffffff',
+          background: 'var(--color-paper)',
           padding: '4px 10px',
           borderRadius: 6,
           border: '1px solid var(--color-rule)',
@@ -46,7 +46,7 @@ function MiniActionRow({ label, Icon, onClick }: MiniActionRowProps) {
           width: 40,
           height: 40,
           borderRadius: 20,
-          background: '#ffffff',
+          background: 'var(--color-paper)',
           border: '1px solid var(--color-rule)',
           boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
           display: 'flex',
@@ -122,7 +122,7 @@ export function FloatingActionButton({
         }}
         aria-label={expanded ? 'Close actions' : 'Add transaction'}
       >
-        <Plus size={22} color="#ffffff" strokeWidth={2} />
+        <Plus size={22} color="var(--color-paper)" strokeWidth={2} />
       </button>
     </div>
   );
