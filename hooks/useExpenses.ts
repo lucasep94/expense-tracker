@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ExpenseRow, ExpenseInsert as DbExpenseInsert } from '@/lib/supabase/database.types';
-import { ExpenseInsert } from '@/lib/types';
+import { ExpenseInsert, getSignedAmount } from '@/lib/types';
 
 export function useExpenses(userId: string | undefined) {
   const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
@@ -47,6 +47,7 @@ export function useExpenses(userId: string | undefined) {
       amount: expense.amount,
       category: expense.category,
       date: expense.date,
+      type: expense.type,
       is_recurring: expense.is_recurring ?? false,
     };
 
@@ -96,6 +97,32 @@ export function useExpenses(userId: string | undefined) {
     return { data };
   }, [supabase]);
 
+  // Cumulative daily net balance for the current month (up to today)
+  const getSparklineData = useCallback(() => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const today = now.getDate();
+
+    const result: number[] = [];
+    let runningTotal = 0;
+    for (let day = 1; day <= today; day++) {
+      const dayNet = expenses
+        .filter(e => {
+          const d = new Date(e.date);
+          return (
+            d.getMonth() === currentMonth &&
+            d.getFullYear() === currentYear &&
+            d.getDate() === day
+          );
+        })
+        .reduce((sum, e) => sum + getSignedAmount(e.amount, e.type), 0);
+      runningTotal += dayNet;
+      result.push(runningTotal);
+    }
+    return result;
+  }, [expenses]);
+
   // Calculate monthly stats
   const getMonthlyStats = useCallback(() => {
     const now = new Date();
@@ -114,8 +141,8 @@ export function useExpenses(userId: string | undefined) {
       return date.getMonth() === lastMonth && date.getFullYear() === lastMonthYear;
     });
 
-    const currentTotal = currentMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
-    const lastTotal = lastMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
+    const currentTotal = currentMonthExpenses.reduce((sum, e) => sum + getSignedAmount(e.amount, e.type), 0);
+    const lastTotal = lastMonthExpenses.reduce((sum, e) => sum + getSignedAmount(e.amount, e.type), 0);
 
     const percentageChange = lastTotal === 0 
       ? 0 
@@ -128,7 +155,9 @@ export function useExpenses(userId: string | undefined) {
   }, [expenses]);
 
   useEffect(() => {
-    fetchExpenses();
+    // Initial and dependency-driven fetch for this hook.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchExpenses();
   }, [fetchExpenses]);
 
   return {
@@ -140,5 +169,6 @@ export function useExpenses(userId: string | undefined) {
     updateExpense,
     refetch: fetchExpenses,
     getMonthlyStats,
+    getSparklineData,
   };
 }

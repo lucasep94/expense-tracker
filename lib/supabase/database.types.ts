@@ -11,6 +11,7 @@ export type Database = {
     Tables: {
       expenses: {
         Row: {
+          type: "expense" | "income"
           amount: number
           category: Database["public"]["Enums"]["expense_category"]
           created_at: string
@@ -22,6 +23,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          type: "expense" | "income"
           amount: number
           category?: Database["public"]["Enums"]["expense_category"]
           created_at?: string
@@ -33,6 +35,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          type?: "expense" | "income"
           amount?: number
           category?: Database["public"]["Enums"]["expense_category"]
           created_at?: string

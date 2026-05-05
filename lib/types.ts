@@ -1,11 +1,11 @@
-import { 
-  ExpenseRow, 
-  ExpenseInsert as DbExpenseInsert, 
-  ExpenseCategory 
+import {
+  ExpenseRow,
+  ExpenseCategory
 } from './supabase/database.types';
 
 // Re-export from database types
 export type { ExpenseCategory };
+export type ExpenseType = 'expense' | 'income';
 
 // Use the database row type as the main Expense type
 export type Expense = ExpenseRow;
@@ -16,7 +16,23 @@ export interface ExpenseInsert {
   amount: number;
   category: ExpenseCategory;
   date: string;
+  type: ExpenseType;
   is_recurring?: boolean;
+}
+
+export function getSignedAmount(amount: number, type?: ExpenseType | null): number {
+  const absoluteAmount = Math.abs(amount);
+
+  if (type === 'expense') {
+    return -absoluteAmount;
+  }
+
+  if (type === 'income') {
+    return absoluteAmount;
+  }
+
+  // Backward compatibility for older rows without a type.
+  return amount;
 }
 
 export interface MonthlyStats {

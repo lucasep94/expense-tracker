@@ -1,7 +1,7 @@
 'use client';
 
 import { CategoryIcon } from '@/components/icons/CategoryIcon';
-import { ExpenseCategory, CATEGORY_CONFIG } from '@/lib/types';
+import { ExpenseCategory, ExpenseType, CATEGORY_CONFIG, getSignedAmount } from '@/lib/types';
 import { formatCurrency, formatDate, cn } from '@/lib/utils';
 
 interface ExpenseCardProps {
@@ -10,6 +10,7 @@ interface ExpenseCardProps {
   amount: number;
   category: ExpenseCategory;
   date: string;
+  type?: ExpenseType | null;
   isRecurring?: boolean | null;
   onClick?: () => void;
   className?: string;
@@ -50,11 +51,13 @@ export function ExpenseCard({
   amount,
   category,
   date,
+  type,
   isRecurring,
   onClick,
   className,
 }: ExpenseCardProps) {
   const config = CATEGORY_CONFIG[category];
+  const signedAmount = getSignedAmount(amount, type);
   
   return (
     <button
@@ -93,7 +96,7 @@ export function ExpenseCard({
       {/* Amount & Category */}
       <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
         <span className="text-text-primary font-bold text-base">
-          -{formatCurrency(amount)}
+          {signedAmount < 0 ? '-' : '+'}{formatCurrency(Math.abs(signedAmount))}
         </span>
         <span 
           className={cn(

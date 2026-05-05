@@ -1,40 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary color - easily switchable */
-  --color-primary: hsl(145, 63%, 42%);
-  --color-primary-light: hsl(145, 63%, 55%);
-  --color-primary-dark: hsl(145, 63%, 32%);
-  --color-primary-muted: hsl(145, 30%, 20%);
-  --color-primary-ghost: hsl(145, 40%, 15%);
-  
-  /* Background colors */
-  --color-bg-base: hsl(150, 25%, 8%);
-  --color-bg-card: hsl(150, 20%, 12%);
-  --color-bg-elevated: hsl(150, 18%, 16%);
-  --color-bg-input: hsl(150, 15%, 18%);
-  
-  /* Text colors */
-  --color-text-primary: hsl(0, 0%, 100%);
-  --color-text-secondary: hsl(150, 10%, 65%);
-  --color-text-muted: hsl(150, 8%, 50%);
-  
+  /* Design tokens — light theme */
+  --color-ink:    #111111;
+  --color-ink-2:  #2b2b2b;
+  --color-body:   #4a4a4a;
+  --color-muted:  #8a8a8a;
+  --color-rule:   #e8e8e8;
+  --color-panel:  #fafafa;
+  --color-paper:  #ffffff;
+  --color-accent: #1a1a1a;
+
   /* Category colors */
-  --color-category-food: hsl(145, 63%, 42%);
-  --color-category-transport: hsl(210, 60%, 50%);
-  --color-category-bills: hsl(280, 50%, 55%);
-  --color-category-shopping: hsl(350, 65%, 55%);
+  --color-category-food:          hsl(145, 63%, 42%);
+  --color-category-transport:     hsl(210, 60%, 50%);
+  --color-category-bills:         hsl(280, 50%, 55%);
+  --color-category-shopping:      hsl(350, 65%, 55%);
   --color-category-entertainment: hsl(35, 80%, 55%);
-  --color-category-health: hsl(180, 50%, 45%);
-  --color-category-other: hsl(220, 15%, 50%);
-  
+  --color-category-health:        hsl(180, 50%, 45%);
+  --color-category-other:         hsl(220, 15%, 50%);
+
   /* Border radius */
-  --radius-card: 16px;
-  --radius-sm: 10px;
   --radius-full: 9999px;
-  
-  /* Font */
+
+  /* Fonts */
   --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
 }
 
@@ -47,7 +38,7 @@ html {
 }
 
 body {
-  background: #F5F5F5;
+  background: #ffffff;
   color: #111111;
   font-family: var(--font-sans);
   min-height: 100dvh;
@@ -60,16 +51,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg-card);
+  background: #fafafa;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-primary-muted);
-  border-radius: var(--radius-full);
+  background: #e8e8e8;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
+  background: #c8c8c8;
 }
 
 /* Animations */
