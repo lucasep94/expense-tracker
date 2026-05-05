@@ -8,6 +8,7 @@ import { BalanceBlock } from '@/components/ui/BalanceBlock';
 import { CategoryFilter } from '@/components/ui/CategoryFilter';
 import { FloatingActionButton } from '@/components/ui/FloatingActionButton';
 import { CategoryIcon } from '@/components/icons/CategoryIcon';
+import SwipeableRow from '@/components/ui/SwipeableRow';
 import { useAuth } from '@/hooks/useAuth';
 import { useExpenses } from '@/hooks/useExpenses';
 import { Expense, ExpenseInsert, ExpenseCategory, CATEGORY_CONFIG, getSignedAmount } from '@/lib/types';
@@ -70,7 +71,7 @@ function getPrevMonthName(): string {
 
 export default function Home() {
   const { user, loading: authLoading, signIn, signUp, signOut } = useAuth();
-  const { expenses, loading: expensesLoading, addExpense, getMonthlyStats, getSparklineData } = useExpenses(user?.id);
+  const { expenses, loading: expensesLoading, addExpense, deleteExpense, getMonthlyStats, getSparklineData } = useExpenses(user?.id);
 
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -264,55 +265,60 @@ export default function Home() {
                         </div>
                         {/* Rows */}
                         {group.expenses.map((expense, i, arr) => (
-                          <div
+                          <SwipeableRow
                             key={expense.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 12,
-                              padding: '8px 0',
-                              borderBottom: i < arr.length - 1 ? '1px solid var(--color-rule)' : 'none',
-                            }}
+                            expense={expense}
+                            onDelete={deleteExpense}
+                            isLast={i === arr.length - 1}
                           >
-                            {/* Icon container */}
                             <div
                               style={{
-                                width: 32, height: 32, borderRadius: 8,
-                                background: 'var(--color-panel)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                flexShrink: 0,
-                                color: 'var(--color-ink-2)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 12,
+                                padding: '8px 0',
                               }}
                             >
-                              <CategoryIcon category={expense.category} className="w-[15px] h-[15px] stroke-[1.5]" />
-                            </div>
-                            {/* Title + meta */}
-                            <div style={{ flex: 1, minWidth: 0 }}>
+                              {/* Icon container */}
                               <div
                                 style={{
-                                  fontSize: 13, fontWeight: 500, lineHeight: 1.2,
-                                  color: 'var(--color-ink)',
-                                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                                  width: 32, height: 32, borderRadius: 8,
+                                  background: 'var(--color-panel)',
+                                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                  flexShrink: 0,
+                                  color: 'var(--color-ink-2)',
                                 }}
                               >
-                                {expense.description}
+                                <CategoryIcon category={expense.category} className="w-[15px] h-[15px] stroke-[1.5]" />
                               </div>
-                              <div style={{ fontSize: 11, color: 'var(--color-muted)', marginTop: 2 }}>
-                                {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                              {/* Title + meta */}
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div
+                                  style={{
+                                    fontSize: 13, fontWeight: 500, lineHeight: 1.2,
+                                    color: 'var(--color-ink)',
+                                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                                  }}
+                                >
+                                  {expense.description}
+                                </div>
+                                <div style={{ fontSize: 11, color: 'var(--color-muted)', marginTop: 2 }}>
+                                  {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                                </div>
+                              </div>
+                              {/* Amount */}
+                              <div
+                                style={{
+                                  fontSize: 13, fontWeight: 600,
+                                  fontVariantNumeric: 'tabular-nums',
+                                  color: expense.type === 'expense' ? 'var(--color-accent)' : 'var(--color-ink)',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {formatSignedExpense(expense)}
                               </div>
                             </div>
-                            {/* Amount */}
-                            <div
-                              style={{
-                                fontSize: 13, fontWeight: 600,
-                                fontVariantNumeric: 'tabular-nums',
-                                color: expense.type === 'expense' ? 'var(--color-accent)' : 'var(--color-ink)',
-                                flexShrink: 0,
-                              }}
-                            >
-                              {formatSignedExpense(expense)}
-                            </div>
-                          </div>
+                          </SwipeableRow>
                         ))}
                       </div>
                     ))
@@ -351,45 +357,45 @@ export default function Home() {
                     </span>
                   </div>
                   {group.expenses.map((expense, i, arr) => (
-                    <div
+                    <SwipeableRow
                       key={expense.id}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 12,
-                        padding: '8px 0',
-                        borderBottom: i < arr.length - 1 ? '1px solid var(--color-rule)' : 'none',
-                      }}
+                      expense={expense}
+                      onDelete={deleteExpense}
+                      isLast={i === arr.length - 1}
                     >
-                      <div
-                        style={{
-                          width: 32, height: 32, borderRadius: 8,
-                          background: 'var(--color-panel)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          flexShrink: 0, color: 'var(--color-ink-2)',
-                        }}
-                      >
-                        <CategoryIcon category={expense.category} className="w-[15px] h-[15px] stroke-[1.5]" />
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
+                        <div
+                          style={{
+                            width: 32, height: 32, borderRadius: 8,
+                            background: 'var(--color-panel)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            flexShrink: 0, color: 'var(--color-ink-2)',
+                          }}
+                        >
+                          <CategoryIcon category={expense.category} className="w-[15px] h-[15px] stroke-[1.5]" />
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{
+                            fontSize: 13, fontWeight: 500, lineHeight: 1.2,
+                            color: 'var(--color-ink)',
+                            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                          }}>
+                            {expense.description}
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--color-muted)', marginTop: 2 }}>
+                            {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                          </div>
+                        </div>
                         <div style={{
-                          fontSize: 13, fontWeight: 500, lineHeight: 1.2,
-                          color: 'var(--color-ink)',
-                          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                          fontSize: 13, fontWeight: 600,
+                          fontVariantNumeric: 'tabular-nums',
+                          color: expense.type === 'expense' ? 'var(--color-accent)' : 'var(--color-ink)',
+                          flexShrink: 0,
                         }}>
-                          {expense.description}
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--color-muted)', marginTop: 2 }}>
-                          {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                          {formatSignedExpense(expense)}
                         </div>
                       </div>
-                      <div style={{
-                        fontSize: 13, fontWeight: 600,
-                        fontVariantNumeric: 'tabular-nums',
-                        color: expense.type === 'expense' ? 'var(--color-accent)' : 'var(--color-ink)',
-                        flexShrink: 0,
-                      }}>
-                        {formatSignedExpense(expense)}
-                      </div>
-                    </div>
+                    </SwipeableRow>
                   ))}
                 </div>
               ))
