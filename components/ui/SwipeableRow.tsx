@@ -128,7 +128,7 @@ export default function SwipeableRow({ expense, onDelete, isLast, children }: Sw
         dragDirectionLock
         dragConstraints={{ left: MAX_DRAG, right: 0 }}
         dragElastic={0}
-        style={{ x, width: '100%', background: 'var(--color-paper)', touchAction: 'pan-y' }}
+        style={{ x, width: '100%', background: 'var(--color-paper)', touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none' }}
         onDragEnd={handleDragEnd}
       >
         {children}

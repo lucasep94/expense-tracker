@@ -61,7 +61,12 @@ export function useExpenses(userId: string | undefined) {
       return { error: insertError.message };
     }
 
-    setExpenses(prev => [data, ...prev]);
+    setExpenses(prev => {
+      const updated = [data, ...prev];
+      return [...updated].sort((a, b) =>
+        new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
+    });
     return { data };
   }, [userId, supabase]);
 

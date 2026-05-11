@@ -78,9 +78,7 @@ export default function Home() {
   const { theme, setTheme } = useTheme();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddingExpense, setIsAddingExpense] = useState(false);
-  const [fabExpanded, setFabExpanded] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | 'all'>('all');
-  const [initialExpenseType, setInitialExpenseType] = useState<'expense' | 'income' | 'transfer'>('expense');
 
   const stats = getMonthlyStats();
   const sparklinePoints = getSparklineData();
@@ -91,24 +89,6 @@ export default function Home() {
     setIsAddingExpense(false);
     if (!result.error) setIsModalOpen(false);
   }, [addExpense]);
-
-  const handleFabExpense = useCallback(() => {
-    setInitialExpenseType('expense');
-    setFabExpanded(false);
-    setIsModalOpen(true);
-  }, []);
-
-  const handleFabIncome = useCallback(() => {
-    setInitialExpenseType('income');
-    setFabExpanded(false);
-    setIsModalOpen(true);
-  }, []);
-
-  const handleFabTransfer = useCallback(() => {
-    setInitialExpenseType('transfer');
-    setFabExpanded(false);
-    setIsModalOpen(true);
-  }, []);
 
   if (authLoading) {
     return (
@@ -191,10 +171,7 @@ export default function Home() {
             <>
               <div style={{ flex: 1 }} />
               <button
-                onClick={() => {
-                  setInitialExpenseType('expense');
-                  setIsModalOpen(true);
-                }}
+                onClick={() => setIsModalOpen(true)}
                 style={{
                   fontSize: 12, fontWeight: 600,
                   color: 'var(--color-ink)',
@@ -495,34 +472,18 @@ export default function Home() {
         })}
       </nav>
 
-      {/* ── FAB backdrop ── */}
-      {fabExpanded && (
-        <div
-          className="fixed inset-0 z-30"
-          onClick={() => setFabExpanded(false)}
-          aria-hidden="true"
-        />
-      )}
-
       {/* ── FAB ── */}
       {(activeTab === 'dashboard' || activeTab === 'expenses') && (
-        <FloatingActionButton
-          expanded={fabExpanded}
-          onToggle={() => setFabExpanded(prev => !prev)}
-          onExpenseClick={handleFabExpense}
-          onIncomeClick={handleFabIncome}
-          onTransferClick={handleFabTransfer}
-        />
+        <FloatingActionButton onClick={() => setIsModalOpen(true)} />
       )}
 
       {/* ── Add Expense Modal ── */}
       <AddExpenseModal
-        key={initialExpenseType}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleAddExpense}
         isLoading={isAddingExpense}
-        initialType={initialExpenseType}
+        initialType="expense"
       />
     </div>
   );
