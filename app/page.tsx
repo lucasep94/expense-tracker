@@ -446,7 +446,8 @@ export default function Home() {
       <nav
         className="shrink-0 flex"
         style={{
-          height: 70,
+          height: 'calc(70px + env(safe-area-inset-bottom, 0px))',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
           background: 'var(--color-paper)',
           borderTop: '1px solid var(--color-rule)',
         }}
