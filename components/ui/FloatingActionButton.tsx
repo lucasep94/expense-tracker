@@ -11,7 +11,7 @@ export function FloatingActionButton({ onClick }: FloatingActionButtonProps) {
     <div
       style={{
         position: 'fixed',
-        bottom: 92,
+        bottom: 'calc(92px + env(safe-area-inset-bottom, 0px))',
         right: 18,
         zIndex: 40,
       }}

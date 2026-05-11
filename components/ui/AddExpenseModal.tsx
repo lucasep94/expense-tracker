@@ -67,6 +67,8 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
       animate(y, 0, SPRING_OPEN);
       const timer = setTimeout(() => amountRef.current?.focus(), 360);
       return () => clearTimeout(timer);
+    } else {
+      animate(y, SHEET_HEIGHT, SPRING_CLOSE);
     }
   }, [isOpen, y]);
 

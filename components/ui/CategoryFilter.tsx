@@ -25,7 +25,7 @@ export function CategoryFilter({ selectedCategory, onSelectCategory }: CategoryF
               className={cn(
                 'px-3 py-[5px] rounded-2xl text-[12px] font-medium whitespace-nowrap transition-all duration-[120ms]',
                 isSelected
-                  ? 'bg-[var(--color-ink)] text-white border border-transparent'
+                  ? 'bg-[var(--color-ink)] text-[var(--color-paper)] border border-transparent'
                   : 'bg-transparent text-[var(--color-body)] border border-[var(--color-rule)]'
               )}
             >
