@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, Receipt, SlidersHorizontal } from 'lucide-react';
 import { AuthForm } from '@/components/auth/AuthForm';
 import { AddExpenseModal } from '@/components/ui/AddExpenseModal';
 import { BalanceBlock } from '@/components/ui/BalanceBlock';
@@ -18,6 +18,7 @@ import { formatCurrency } from '@/lib/utils';
 import { BottomNav } from '@/components/ui/BottomNav';
 import { MonthPicker } from '@/components/ui/MonthPicker';
 import { CategoryBreakdown } from '@/components/ui/CategoryBreakdown';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings';
 
@@ -235,9 +236,20 @@ export default function Home() {
                 {/* Transaction List */}
                 <div className="px-[22px] pb-40">
                   {groups.length === 0 ? (
-                    <p className="text-black/40 dark:text-white/40 text-center py-10 text-[13px]">
-                      No transactions yet
-                    </p>
+                    selectedCategory !== 'all' ? (
+                      <EmptyState
+                        icon={SlidersHorizontal}
+                        title={`No ${CATEGORY_CONFIG[selectedCategory].label} expenses`}
+                        subtitle={`Nothing tracked in ${currentPeriod} for this category`}
+                      />
+                    ) : (
+                      <EmptyState
+                        icon={Receipt}
+                        title={`Nothing tracked in ${currentPeriod}`}
+                        subtitle="Tap the button below to log your first expense"
+                        action={{ label: 'Add expense', onClick: () => setIsModalOpen(true) }}
+                      />
+                    )
                   ) : (
                     groups.map((group) => (
                       <div key={group.label}>
@@ -303,9 +315,11 @@ export default function Home() {
                 <Loader2 className="w-6 h-6 animate-spin text-black/40 dark:text-white/40" />
               </div>
             ) : monthExpenses.length === 0 ? (
-              <p className="text-black/40 dark:text-white/40 text-center py-10 text-[13px]">
-                No expenses in {currentPeriod}
-              </p>
+              <EmptyState
+                icon={Receipt}
+                title={`No expenses in ${currentPeriod}`}
+                subtitle="Use the + button to start tracking"
+              />
             ) : (
               groupExpensesByDate(monthExpenses).map((group) => (
                 <div key={group.label}>
