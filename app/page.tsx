@@ -15,6 +15,7 @@ import { useExpenses } from '@/hooks/useExpenses';
 import { Expense, ExpenseInsert, ExpenseCategory, CATEGORY_CONFIG, getSignedAmount } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { BottomNav } from '@/components/ui/BottomNav';
+import { MonthPicker } from '@/components/ui/MonthPicker';
 
 type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings';
 
@@ -58,11 +59,6 @@ function formatTime(isoString: string): string {
   });
 }
 
-function getPrevMonthName(): string {
-  const d = new Date();
-  d.setMonth(d.getMonth() - 1);
-  return d.toLocaleDateString('en-US', { month: 'short' });
-}
 
 export default function Home() {
   const { user, loading: authLoading, signIn, signUp, signOut } = useAuth();
@@ -74,9 +70,14 @@ export default function Home() {
   const [isAddingExpense, setIsAddingExpense] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | 'all'>('all');
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
+  const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
 
-  const stats = getMonthlyStats();
-  const sparklinePoints = getSparklineData();
+  const stats = getMonthlyStats(selectedMonth.year, selectedMonth.month);
+  const sparklinePoints = getSparklineData(selectedMonth.year, selectedMonth.month);
 
   const handleAddExpense = useCallback(async (newExpense: ExpenseInsert) => {
     setIsAddingExpense(true);
@@ -115,17 +116,24 @@ export default function Home() {
 
   const userHandle = user.email?.split('@')[0] ?? 'User';
   const userInitial = (user.email?.[0] ?? 'U').toUpperCase();
-  const currentPeriod = new Date().toLocaleDateString('en-US', { month: 'short' });
+  const currentPeriod = new Date(selectedMonth.year, selectedMonth.month, 1)
+    .toLocaleDateString('en-US', { month: 'short' });
+  const prevMonthLabel = new Date(selectedMonth.year, selectedMonth.month - 1, 1)
+    .toLocaleDateString('en-US', { month: 'short' });
   const trendDelta = stats.percentageChange !== 0
-    ? `${stats.percentageChange < 0 ? '−' : '+'}${Math.abs(stats.percentageChange)}% vs ${getPrevMonthName()}`
+    ? `${stats.percentageChange < 0 ? '−' : '+'}${Math.abs(stats.percentageChange)}% vs ${prevMonthLabel}`
     : undefined;
   const trendDirection: 'up' | 'down' | undefined = stats.percentageChange === 0
     ? undefined
     : stats.percentageChange > 0 ? 'up' : 'down';
 
+  const monthExpenses = expenses.filter(e => {
+    const d = new Date(e.date);
+    return d.getMonth() === selectedMonth.month && d.getFullYear() === selectedMonth.year;
+  });
   const filteredExpenses = selectedCategory === 'all'
-    ? expenses
-    : expenses.filter(e => e.category === selectedCategory);
+    ? monthExpenses
+    : monthExpenses.filter(e => e.category === selectedCategory);
   const groups = groupExpensesByDate(filteredExpenses);
 
   const formatSignedExpense = (expense: Expense) => {
@@ -194,14 +202,22 @@ export default function Home() {
               </div>
             ) : (
               <>
-                {/* Balance Block */}
-                <div className="px-[22px] pt-2">
+                {/* Balance Block + Month Picker */}
+                <div className="px-[22px] pt-2 relative">
                   <BalanceBlock
                     amount={stats.total}
                     period={currentPeriod}
+                    onPeriodClick={() => setIsMonthPickerOpen(v => !v)}
                     trendDelta={trendDelta}
                     trendDirection={trendDirection}
                     sparklinePoints={sparklinePoints}
+                  />
+                  <MonthPicker
+                    isOpen={isMonthPickerOpen}
+                    onClose={() => setIsMonthPickerOpen(false)}
+                    selectedMonth={selectedMonth}
+                    onSelect={setSelectedMonth}
+                    expenses={expenses}
                   />
                 </div>
 
@@ -283,12 +299,12 @@ export default function Home() {
               <div className="flex items-center justify-center py-10">
                 <Loader2 className="w-6 h-6 animate-spin text-black/40 dark:text-white/40" />
               </div>
-            ) : expenses.length === 0 ? (
+            ) : monthExpenses.length === 0 ? (
               <p className="text-black/40 dark:text-white/40 text-center py-10 text-[13px]">
-                No expenses yet
+                No expenses in {currentPeriod}
               </p>
             ) : (
-              groupExpensesByDate(expenses).map((group) => (
+              groupExpensesByDate(monthExpenses).map((group) => (
                 <div key={group.label}>
                   <div className="pt-4 pb-2">
                     <span className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium">
