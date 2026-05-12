@@ -14,9 +14,10 @@ interface SwipeableRowProps {
   onDelete: (id: string) => void;
   isLast: boolean;
   children: React.ReactNode;
+  onTap?: () => void;
 }
 
-export default function SwipeableRow({ expense, onDelete, children }: SwipeableRowProps) {
+export default function SwipeableRow({ expense, onDelete, children, onTap }: SwipeableRowProps) {
   const x = useMotionValue(0);
   const [confirming, setConfirming] = useState(false);
 
@@ -90,8 +91,16 @@ export default function SwipeableRow({ expense, onDelete, children }: SwipeableR
           touchAction: 'pan-y',
           userSelect: 'none',
           WebkitUserSelect: 'none',
+          cursor: 'pointer',
         }}
         onDragEnd={handleDragEnd}
+        onClick={() => {
+          if (confirming) {
+            handleCancel();
+          } else if (Math.abs(x.get()) < 5) {
+            onTap?.();
+          }
+        }}
       >
         {children}
       </motion.div>
