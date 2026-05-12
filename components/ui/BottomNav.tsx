@@ -1,48 +1,56 @@
-'use client';
+'use client'
+import { LayoutDashboard, Receipt, BarChart2, Settings } from 'lucide-react'
+import { motion } from 'framer-motion'
 
-import { Home, BarChart3, Settings } from 'lucide-react';
-import { cn } from '@/lib/utils';
-
-type Tab = 'home' | 'analytics' | 'settings';
+type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings'
 
 interface BottomNavProps {
-  activeTab: Tab;
-  onTabChange: (tab: Tab) => void;
+  activeTab: Tab
+  onTabChange: (tab: Tab) => void
 }
 
-const tabs: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'settings', label: 'Settings', icon: Settings },
-];
+const tabs: { id: Tab; icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>; label: string }[] = [
+  { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'expenses',  icon: Receipt,         label: 'Expenses'  },
+  { id: 'reports',   icon: BarChart2,        label: 'Reports'   },
+  { id: 'settings',  icon: Settings,         label: 'Settings'  },
+]
 
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-bg-card/95 backdrop-blur-md border-t border-bg-elevated z-50">
-      <div className="max-w-lg mx-auto px-8 py-3">
-        <div className="flex items-center justify-between">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            const Icon = tab.icon;
-            
-            return (
-              <button
-                key={tab.id}
-                onClick={() => onTabChange(tab.id)}
-                className={cn(
-                  'flex flex-col items-center gap-1 px-6 py-2 rounded-xl transition-all duration-200',
-                  isActive 
-                    ? 'text-primary' 
-                    : 'text-text-muted hover:text-text-secondary'
-                )}
-              >
-                <Icon className={cn('w-6 h-6', isActive && 'stroke-[2.5px]')} />
-                <span className="text-xs font-medium">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+    <nav
+      className="shrink-0 flex border-t border-black/[0.07] bg-white/60 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.04]"
+      style={{
+        height: 'calc(70px + env(safe-area-inset-bottom, 0px))',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+      }}
+    >
+      {tabs.map(({ id, icon: Icon, label }) => {
+        const active = activeTab === id
+        return (
+          <button
+            key={id}
+            onClick={() => onTabChange(id)}
+            className="relative flex flex-1 flex-col items-center gap-1 py-3"
+          >
+            {active && (
+              <motion.div
+                layoutId="nav-indicator"
+                className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-black dark:bg-white"
+                transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+              />
+            )}
+            <Icon
+              size={20}
+              strokeWidth={1.5}
+              className={active ? 'text-black dark:text-white' : 'text-black/30 dark:text-white/30'}
+            />
+            <span className={`text-[10px] tracking-wide ${active ? 'text-black dark:text-white font-medium' : 'text-black/30 dark:text-white/30'}`}>
+              {label}
+            </span>
+          </button>
+        )
+      })}
     </nav>
-  );
+  )
 }
