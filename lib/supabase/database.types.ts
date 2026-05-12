@@ -9,6 +9,33 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      budgets: {
+        Row: {
+          id: string
+          user_id: string
+          category: Database["public"]["Enums"]["expense_category"]
+          monthly_limit: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          category: Database["public"]["Enums"]["expense_category"]
+          monthly_limit: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          category?: Database["public"]["Enums"]["expense_category"]
+          monthly_limit?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       expenses: {
         Row: {
           type: "expense" | "income"
@@ -156,3 +183,5 @@ export type ExpenseRow = Database["public"]["Tables"]["expenses"]["Row"]
 export type ExpenseInsert = Database["public"]["Tables"]["expenses"]["Insert"]
 export type ExpenseUpdate = Database["public"]["Tables"]["expenses"]["Update"]
 export type ExpenseCategory = Database["public"]["Enums"]["expense_category"]
+export type BudgetRow = Database["public"]["Tables"]["budgets"]["Row"]
+export type BudgetInsert = Database["public"]["Tables"]["budgets"]["Insert"]

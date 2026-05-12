@@ -12,10 +12,12 @@ import { CategoryIcon } from '@/components/icons/CategoryIcon';
 import SwipeableRow from '@/components/ui/SwipeableRow';
 import { useAuth } from '@/hooks/useAuth';
 import { useExpenses } from '@/hooks/useExpenses';
-import { Expense, ExpenseInsert, ExpenseCategory, CATEGORY_CONFIG, getSignedAmount } from '@/lib/types';
+import { useBudgets } from '@/hooks/useBudgets';
+import { Expense, ExpenseInsert, ExpenseCategory, CATEGORY_CONFIG, CATEGORIES, getSignedAmount } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { BottomNav } from '@/components/ui/BottomNav';
 import { MonthPicker } from '@/components/ui/MonthPicker';
+import { CategoryBreakdown } from '@/components/ui/CategoryBreakdown';
 
 type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings';
 
@@ -63,6 +65,7 @@ function formatTime(isoString: string): string {
 export default function Home() {
   const { user, loading: authLoading, signIn, signUp, signOut } = useAuth();
   const { expenses, loading: expensesLoading, addExpense, deleteExpense, updateExpense, getMonthlyStats, getSparklineData } = useExpenses(user?.id);
+  const { budgets, setBudget } = useBudgets(user?.id);
 
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const { theme, setTheme } = useTheme();
@@ -354,8 +357,11 @@ export default function Home() {
 
         {/* Reports Tab */}
         {activeTab === 'reports' && (
-          <div className="flex items-center justify-center py-20">
-            <p className="text-black/40 dark:text-white/40 text-[13px]">Reports coming soon</p>
+          <div className="px-[22px] pt-4 pb-24">
+            <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium mb-3">
+              {currentPeriod} breakdown
+            </p>
+            <CategoryBreakdown expenses={monthExpenses} budgets={budgets} />
           </div>
         )}
 
@@ -392,6 +398,46 @@ export default function Home() {
                 })}
               </div>
             </div>
+            {/* Monthly Budgets */}
+            <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 overflow-hidden">
+              <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium px-4 pt-3.5 pb-2">
+                Monthly budgets
+              </p>
+              {CATEGORIES.map((cat, i) => {
+                const budget = budgets.find(b => b.category === cat);
+                return (
+                  <div key={cat}>
+                    {i > 0 && <div className="h-px bg-black/8 dark:bg-white/8 mx-4" />}
+                    <div className="flex items-center px-4 h-12 gap-3">
+                      <span className="text-[13px] text-black/60 dark:text-white/60 flex-1">
+                        {CATEGORY_CONFIG[cat].label}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <span className="text-[13px] text-black/30 dark:text-white/30">$</span>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          min="0"
+                          placeholder="—"
+                          defaultValue={budget?.monthly_limit ?? ''}
+                          key={budget?.monthly_limit ?? cat}
+                          onBlur={(e) => {
+                            const val = parseFloat(e.target.value);
+                            if (e.target.value === '') {
+                              // do nothing — user cleared it
+                            } else if (!isNaN(val) && val >= 0) {
+                              void setBudget(cat, val);
+                            }
+                          }}
+                          className="w-20 bg-transparent border-none outline-none text-right text-[13px] text-[#0a0a0a] dark:text-white tabular-nums placeholder:text-black/20 dark:placeholder:text-white/20"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
             <button
               onClick={() => signOut()}
               className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-4 py-3.5 text-left text-[14px] font-medium text-red-500/90 dark:text-red-400/90 hover:bg-black/8 dark:hover:bg-white/8 transition-colors"
