@@ -198,6 +198,9 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
         dragElastic={{ top: 0.05, bottom: 0 }}
         dragMomentum={false}
         onDragEnd={handleDragEnd}
+        aria-hidden={!isOpen}
+        aria-modal={isOpen}
+        role="dialog"
         className="fixed bottom-0 left-0 right-0 z-50 mx-auto flex flex-col bg-[#f5f5f5] dark:bg-[#0f0f0f] font-sans"
         style={{
           maxWidth: 390,
@@ -207,6 +210,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
           overflow: 'hidden',
           pointerEvents: isOpen ? 'auto' : 'none',
           borderTop: '1px solid rgba(0,0,0,0.08)',
+          visibility: isOpen ? 'visible' : 'hidden',
         }}
       >
         {/* Drag Handle */}
