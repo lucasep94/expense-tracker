@@ -29,30 +29,61 @@ const categoryIcons: Record<ExpenseCategory, React.ComponentType<{ size?: number
   other: MoreHorizontal,
 };
 
+interface InitialValues {
+  description?: string;
+  amount?: number;
+  category?: ExpenseCategory;
+  date?: string;
+  type?: ExpenseType;
+}
+
 interface AddExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (expense: ExpenseInsert) => void;
   isLoading?: boolean;
   initialType?: 'expense' | 'income' | 'transfer';
+  mode?: 'add' | 'edit';
+  initialValues?: InitialValues;
 }
 
 const SPRING_OPEN  = { type: 'spring', stiffness: 350, damping: 36 } as const;
 const SPRING_CLOSE = { type: 'spring', stiffness: 300, damping: 30 } as const;
 const SPRING_SNAP  = { type: 'spring', stiffness: 400, damping: 40 } as const;
 
-export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialType }: AddExpenseModalProps) {
+export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialType, mode = 'add', initialValues }: AddExpenseModalProps) {
   const [note, setNote] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<ExpenseCategory>('food');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [type, setType] = useState<ExpenseType>(initialType === 'income' ? 'income' : 'expense');
+  const [errors, setErrors] = useState<{ amount?: string; description?: string; date?: string }>({});
 
   const amountRef = useRef<HTMLInputElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const y = useMotionValue(SHEET_HEIGHT);
   const dragControls = useDragControls();
+
+  // Hydrate form when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrors({});
+    if (mode === 'edit' && initialValues) {
+      setNote(initialValues.description ?? '');
+      setAmount(initialValues.amount != null ? String(initialValues.amount) : '');
+      setCategory(initialValues.category ?? 'food');
+      setDate(initialValues.date ? initialValues.date.split('T')[0] : new Date().toISOString().split('T')[0]);
+      setType(initialValues.type ?? 'expense');
+    } else {
+      setNote('');
+      setAmount('');
+      setCategory('food');
+      setDate(new Date().toISOString().split('T')[0]);
+      setType(initialType === 'income' ? 'income' : 'expense');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -65,30 +96,38 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
     }
   }, [isOpen, y]);
 
-  useEffect(() => {
-    setType(initialType === 'income' ? 'income' : 'expense');
-  }, [initialType]);
-
-  const resetForm = () => {
-    setNote('');
-    setAmount('');
-    setCategory('food');
-    setDate(new Date().toISOString().split('T')[0]);
-    setType('expense');
-  };
-
   const triggerClose = () => {
     animate(y, SHEET_HEIGHT, {
       ...SPRING_CLOSE,
-      onComplete: () => {
-        resetForm();
-        onClose();
-      },
+      onComplete: onClose,
     });
   };
 
+  const validate = (): boolean => {
+    const newErrors: typeof errors = {};
+    const numAmount = parseFloat(amount);
+    if (!amount || isNaN(numAmount) || numAmount <= 0) {
+      newErrors.amount = 'Enter a valid amount';
+    } else if (numAmount > 1_000_000) {
+      newErrors.amount = 'Amount seems too high';
+    }
+    if (!note.trim()) {
+      newErrors.description = 'Add a note';
+    } else if (note.trim().length > 80) {
+      newErrors.description = `${note.trim().length}/80 characters`;
+    }
+    const selectedDate = new Date(date + 'T12:00:00');
+    const oneYearFuture = new Date();
+    oneYearFuture.setFullYear(oneYearFuture.getFullYear() + 1);
+    if (selectedDate > oneYearFuture) {
+      newErrors.date = 'Date is too far in the future';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSave = () => {
-    if (!note.trim() || !amount || parseFloat(amount) <= 0) return;
+    if (!validate()) return;
     onSubmit({
       description: note.trim(),
       amount: parseFloat(amount),
@@ -97,7 +136,6 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
       type,
       is_recurring: false,
     });
-    resetForm();
   };
 
   function handleDragEnd(_: unknown, info: PanInfo) {
@@ -108,17 +146,14 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
     if (shouldDismiss) {
       animate(y, SHEET_HEIGHT, {
         ...SPRING_CLOSE,
-        onComplete: () => {
-          resetForm();
-          onClose();
-        },
+        onComplete: onClose,
       });
     } else {
       animate(y, 0, SPRING_SNAP);
     }
   }
 
-  const canSave = note.trim() && amount && parseFloat(amount) > 0;
+  const canSave = note.trim().length > 0 && !!amount && parseFloat(amount) > 0;
 
   const formatDate = (dateStr: string) => {
     const today = new Date().toISOString().split('T')[0];
@@ -186,7 +221,9 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
         {/* Header */}
         <div className="flex items-center justify-between px-5 pb-3 shrink-0">
           <span className="text-[#0a0a0a] dark:text-white text-base font-bold tracking-tight">
-            {type === 'income' ? 'New income' : 'New expense'}
+            {mode === 'edit'
+              ? (type === 'income' ? 'Edit income' : 'Edit expense')
+              : (type === 'income' ? 'New income' : 'New expense')}
           </span>
           <button
             onClick={handleSave}
@@ -223,7 +260,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
         </div>
 
         {/* Amount */}
-        <div className="mx-5 mb-3 shrink-0 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-5 py-5">
+        <div className="mx-5 mb-1 shrink-0 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-5 py-5">
           <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 mb-2 font-medium">
             Amount
           </p>
@@ -237,12 +274,16 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
               onChange={(e) => {
                 const normalized = e.target.value.replace(/,/g, '.');
                 setAmount(normalized.replace(/[^0-9.]/g, ''));
+                if (errors.amount) setErrors(prev => ({ ...prev, amount: undefined }));
               }}
               placeholder="0.00"
               className="flex-1 min-w-0 bg-transparent border-none outline-none text-[#0a0a0a] dark:text-white text-[44px] font-bold leading-none tracking-[-1px] tabular-nums placeholder:text-black/20 dark:placeholder:text-white/20"
             />
           </div>
         </div>
+        {errors.amount && (
+          <p className="mx-5 mb-2 text-[11px] text-red-500/80 dark:text-red-400/80">{errors.amount}</p>
+        )}
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto overscroll-contain px-5">
@@ -278,7 +319,12 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
           </div>
 
           {/* Date + Note in a glass card */}
-          <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 overflow-hidden mb-4">
+          <div className={[
+            'rounded-2xl bg-black/5 dark:bg-white/5 border overflow-hidden mb-1',
+            errors.date || errors.description
+              ? 'border-red-500/40 dark:border-red-400/40'
+              : 'border-black/8 dark:border-white/8',
+          ].join(' ')}>
             {/* Date row */}
             <div
               className="flex items-center px-4 h-12 cursor-pointer"
@@ -292,7 +338,10 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
                 ref={dateInputRef}
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  if (errors.date) setErrors(prev => ({ ...prev, date: undefined }));
+                }}
                 className="sr-only"
                 aria-label="Select date"
                 tabIndex={-1}
@@ -307,12 +356,20 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
               <input
                 type="text"
                 value={note}
-                onChange={(e) => setNote(e.target.value)}
+                onChange={(e) => {
+                  setNote(e.target.value);
+                  if (errors.description) setErrors(prev => ({ ...prev, description: undefined }));
+                }}
                 placeholder="Add a note…"
                 className="flex-1 bg-transparent border-none outline-none text-[#0a0a0a] dark:text-white text-[13px] placeholder:text-black/30 dark:placeholder:text-white/30"
               />
             </div>
           </div>
+          {(errors.date || errors.description) && (
+            <p className="mb-3 text-[11px] text-red-500/80 dark:text-red-400/80">
+              {errors.date ?? errors.description}
+            </p>
+          )}
 
         </div>
       </motion.div>

@@ -66,13 +66,14 @@ function getPrevMonthName(): string {
 
 export default function Home() {
   const { user, loading: authLoading, signIn, signUp, signOut } = useAuth();
-  const { expenses, loading: expensesLoading, addExpense, deleteExpense, getMonthlyStats, getSparklineData } = useExpenses(user?.id);
+  const { expenses, loading: expensesLoading, addExpense, deleteExpense, updateExpense, getMonthlyStats, getSparklineData } = useExpenses(user?.id);
 
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const { theme, setTheme } = useTheme();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddingExpense, setIsAddingExpense] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | 'all'>('all');
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   const stats = getMonthlyStats();
   const sparklinePoints = getSparklineData();
@@ -83,6 +84,22 @@ export default function Home() {
     setIsAddingExpense(false);
     if (!result.error) setIsModalOpen(false);
   }, [addExpense]);
+
+  const handleUpdateExpense = useCallback(async (patch: ExpenseInsert) => {
+    if (!editingExpense) return;
+    setIsAddingExpense(true);
+    const result = await updateExpense(editingExpense.id, patch);
+    setIsAddingExpense(false);
+    if (!result.error) {
+      setIsModalOpen(false);
+      setEditingExpense(null);
+    }
+  }, [editingExpense, updateExpense]);
+
+  const openEditModal = useCallback((expense: Expense) => {
+    setEditingExpense(expense);
+    setIsModalOpen(true);
+  }, []);
 
   if (authLoading) {
     return (
@@ -219,6 +236,7 @@ export default function Home() {
                               expense={expense}
                               onDelete={deleteExpense}
                               isLast={i === arr.length - 1}
+                              onTap={() => openEditModal(expense)}
                             >
                               <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 hover:bg-black/8 dark:hover:bg-white/8 transition-colors">
                                 {/* Icon container */}
@@ -284,6 +302,7 @@ export default function Home() {
                         expense={expense}
                         onDelete={deleteExpense}
                         isLast={i === arr.length - 1}
+                        onTap={() => openEditModal(expense)}
                       >
                         <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 hover:bg-black/8 dark:hover:bg-white/8 transition-colors">
                           <div className="w-10 h-10 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
@@ -375,13 +394,21 @@ export default function Home() {
         <FloatingActionButton onClick={() => setIsModalOpen(true)} />
       )}
 
-      {/* ── Add Expense Modal ── */}
+      {/* ── Add / Edit Expense Modal ── */}
       <AddExpenseModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleAddExpense}
+        onClose={() => { setIsModalOpen(false); setEditingExpense(null); }}
+        onSubmit={editingExpense ? handleUpdateExpense : handleAddExpense}
         isLoading={isAddingExpense}
         initialType="expense"
+        mode={editingExpense ? 'edit' : 'add'}
+        initialValues={editingExpense ? {
+          description: editingExpense.description,
+          amount: editingExpense.amount,
+          category: editingExpense.category,
+          date: editingExpense.date,
+          type: editingExpense.type ?? 'expense',
+        } : undefined}
       />
     </div>
   );
