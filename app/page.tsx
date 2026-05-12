@@ -14,15 +14,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useExpenses } from '@/hooks/useExpenses';
 import { Expense, ExpenseInsert, ExpenseCategory, CATEGORY_CONFIG, getSignedAmount } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
+import { BottomNav } from '@/components/ui/BottomNav';
 
 type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings';
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'expenses', label: 'Expenses' },
-  { id: 'reports', label: 'Reports' },
-  { id: 'settings', label: 'Settings' },
-];
 
 type DateGroup = { label: string; expenses: Expense[] };
 
@@ -172,7 +166,7 @@ export default function Home() {
       )}
 
       {/* ── Scrollable Content ── */}
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto overscroll-contain">
 
         {/* Dashboard Tab */}
         {activeTab === 'dashboard' && (
@@ -374,31 +368,7 @@ export default function Home() {
       </main>
 
       {/* ── Tab Bar ── */}
-      <nav
-        className="shrink-0 flex bg-black/4 dark:bg-white/4 border-t border-black/8 dark:border-white/8 backdrop-blur-xl"
-        style={{
-          height: 'calc(70px + env(safe-area-inset-bottom, 0px))',
-          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        }}
-      >
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={[
-                'flex-1 flex items-center justify-center text-[11px] tracking-tight transition-colors',
-                isActive
-                  ? 'text-[#0a0a0a] dark:text-white font-semibold'
-                  : 'text-black/30 dark:text-white/30 font-medium',
-              ].join(' ')}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </nav>
+      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
 
       {/* ── FAB ── */}
       {(activeTab === 'dashboard' || activeTab === 'expenses') && (
