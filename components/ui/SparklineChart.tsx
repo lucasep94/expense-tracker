@@ -6,19 +6,17 @@ interface SparklineChartProps {
   points?: number[];
   width?: number;
   height?: number;
-  accent?: string;
 }
 
 export function SparklineChart({
   points = [],
   width = 276,
   height = 56,
-  accent = 'var(--color-accent)',
 }: SparklineChartProps) {
   const gradId = useId();
 
   if (points.length < 2) {
-    return <svg width={width} height={height} style={{ display: 'block' }} />;
+    return <svg width={width} height={height} className="block" />;
   }
 
   const min = Math.min(...points);
@@ -43,25 +41,25 @@ export function SparklineChart({
     <svg
       width={width}
       height={height}
-      style={{ display: 'block', overflow: 'visible' }}
+      className="block overflow-visible"
       aria-hidden="true"
     >
       <defs>
         <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor={accent} stopOpacity="0.2" />
-          <stop offset="100%" stopColor={accent} stopOpacity="0" />
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={closedPath} fill={`url(#${gradId})`} />
       <path
         d={linePath}
-        stroke={accent}
+        stroke="currentColor"
         strokeWidth="1.8"
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={lastPoint.x.toFixed(2)} cy={lastPoint.y.toFixed(2)} r="3" fill={accent} />
+      <circle cx={lastPoint.x.toFixed(2)} cy={lastPoint.y.toFixed(2)} r="3" fill="currentColor" />
     </svg>
   );
 }

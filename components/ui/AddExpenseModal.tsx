@@ -19,12 +19,7 @@ const SHEET_HEIGHT = 600;
 const DISMISS_VELOCITY = 500;
 const DISMISS_DISTANCE = 180;
 
-const SERIF: React.CSSProperties = {
-  fontFamily: 'var(--font-instrument-serif)',
-  fontStyle: 'italic',
-};
-
-const categoryIcons: Record<ExpenseCategory, React.ComponentType<{ size?: number; style?: React.CSSProperties }>> = {
+const categoryIcons: Record<ExpenseCategory, React.ComponentType<{ size?: number; className?: string }>> = {
   food: ShoppingCart,
   transport: Car,
   bills: FileText,
@@ -56,11 +51,9 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
   const amountRef = useRef<HTMLInputElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
-  // y starts off-screen; manually driven — avoids conflict with drag
   const y = useMotionValue(SHEET_HEIGHT);
   const dragControls = useDragControls();
 
-  // Drive enter/exit animation via useEffect instead of initial/animate/exit props
   useEffect(() => {
     if (isOpen) {
       y.set(SHEET_HEIGHT);
@@ -145,13 +138,12 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
 
   return (
     <>
-      {/* Backdrop — fades in/out independently */}
+      {/* Backdrop */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             key="backdrop"
-            className="fixed inset-0 z-40"
-            style={{ background: 'rgba(0,0,0,0.5)' }}
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -162,7 +154,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
         )}
       </AnimatePresence>
 
-      {/* Sheet — always mounted, position driven by y MotionValue */}
+      {/* Sheet */}
       <motion.div
         drag="y"
         dragControls={dragControls}
@@ -171,16 +163,15 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
         dragElastic={{ top: 0.05, bottom: 0 }}
         dragMomentum={false}
         onDragEnd={handleDragEnd}
-        className="fixed bottom-0 left-0 right-0 z-50 mx-auto flex flex-col"
+        className="fixed bottom-0 left-0 right-0 z-50 mx-auto flex flex-col bg-[#f5f5f5] dark:bg-[#0f0f0f] font-sans"
         style={{
           maxWidth: 390,
           height: SHEET_HEIGHT,
           y,
-          borderRadius: '20px 20px 0 0',
-          background: 'var(--color-paper)',
-          fontFamily: 'var(--font-inter), Inter, sans-serif',
+          borderRadius: '28px 28px 0 0',
           overflow: 'hidden',
           pointerEvents: isOpen ? 'auto' : 'none',
+          borderTop: '1px solid rgba(0,0,0,0.08)',
         }}
       >
         {/* Drag Handle */}
@@ -189,57 +180,55 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
           className="flex justify-center pt-3 pb-2 shrink-0"
           style={{ touchAction: 'none', cursor: 'grab' }}
         >
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--color-rule)' }} />
+          <div className="w-9 h-1 rounded-full bg-black/15 dark:bg-white/15" />
         </div>
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 pb-3 shrink-0">
-          <span style={{ color: 'var(--color-ink)', fontSize: 16, fontWeight: 600 }}>
+          <span className="text-[#0a0a0a] dark:text-white text-base font-bold tracking-tight">
             {type === 'income' ? 'New income' : 'New expense'}
           </span>
           <button
             onClick={handleSave}
             disabled={isLoading || !canSave}
-            style={{
-              color: 'hsl(145, 63%, 42%)',
-              fontSize: 16,
-              fontWeight: 600,
-              opacity: !canSave || isLoading ? 0.35 : 1,
-              transition: 'opacity 150ms',
-            }}
+            className={[
+              'text-base font-semibold transition-opacity rounded-full px-4 py-1.5',
+              'bg-[#0a0a0a] text-white dark:bg-white dark:text-[#0a0a0a]',
+              !canSave || isLoading ? 'opacity-35 cursor-not-allowed' : 'opacity-100',
+            ].join(' ')}
           >
             {isLoading ? 'Saving…' : 'Save'}
           </button>
         </div>
 
         {/* Type Tabs */}
-        <div className="flex px-5 pb-4 gap-5 shrink-0">
-          {(['expense', 'income'] as ExpenseType[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setType(t)}
-              style={{
-                fontSize: 13,
-                fontWeight: 500,
-                color: type === t ? 'var(--color-ink)' : 'var(--color-muted)',
-                borderBottom: type === t ? '2px solid var(--color-ink)' : '2px solid transparent',
-                paddingBottom: 4,
-                transition: 'color 150ms, border-color 150ms',
-                textTransform: 'capitalize',
-              }}
-            >
-              {t}
-            </button>
-          ))}
+        <div className="flex px-5 pb-4 gap-2 shrink-0">
+          {(['expense', 'income'] as ExpenseType[]).map((t) => {
+            const isActive = type === t;
+            return (
+              <button
+                key={t}
+                onClick={() => setType(t)}
+                className={[
+                  'rounded-full px-4 py-1.5 text-sm capitalize transition-colors border',
+                  isActive
+                    ? 'bg-[#0a0a0a] text-white border-transparent dark:bg-white/90 dark:text-[#0a0a0a] font-semibold'
+                    : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-black/50 dark:text-white/50',
+                ].join(' ')}
+              >
+                {t}
+              </button>
+            );
+          })}
         </div>
 
         {/* Amount */}
-        <div className="px-5 py-5 shrink-0" style={{ background: 'var(--color-panel)' }}>
-          <p style={{ color: 'var(--color-muted)', fontSize: 9, fontWeight: 500, letterSpacing: '1.5px', marginBottom: 8 }}>
-            AMOUNT
+        <div className="mx-5 mb-3 shrink-0 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-5 py-5">
+          <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 mb-2 font-medium">
+            Amount
           </p>
           <div className="flex items-end">
-            <span style={{ ...SERIF, color: 'var(--color-ink)', fontSize: 52, lineHeight: 1, marginRight: 2 }}>$</span>
+            <span className="text-[#0a0a0a] dark:text-white text-[44px] font-bold leading-none tracking-[-1px] mr-1">$</span>
             <input
               ref={amountRef}
               type="text"
@@ -250,32 +239,20 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
                 setAmount(normalized.replace(/[^0-9.]/g, ''));
               }}
               placeholder="0.00"
-              style={{
-                ...SERIF,
-                color: 'var(--color-ink)',
-                fontSize: 52,
-                lineHeight: 1,
-                flex: 1,
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                minWidth: 0,
-                caretColor: 'var(--color-ink)',
-              }}
-              className="placeholder:text-[color:var(--color-rule)]"
+              className="flex-1 min-w-0 bg-transparent border-none outline-none text-[#0a0a0a] dark:text-white text-[44px] font-bold leading-none tracking-[-1px] tabular-nums placeholder:text-black/20 dark:placeholder:text-white/20"
             />
           </div>
         </div>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5">
 
           {/* Category Grid */}
-          <div className="px-5 pt-4 pb-2">
-            <p style={{ color: 'var(--color-muted)', fontSize: 9, fontWeight: 500, letterSpacing: '1.5px', marginBottom: 10 }}>
-              CATEGORY
+          <div className="pt-1 pb-3">
+            <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 mb-2 font-medium">
+              Category
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+            <div className="grid grid-cols-3 gap-2">
               {CATEGORIES.map((cat) => {
                 const Icon = categoryIcons[cat];
                 const isSelected = category === cat;
@@ -283,23 +260,15 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
                   <button
                     key={cat}
                     onClick={() => setCategory(cat)}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 5,
-                      padding: '10px 8px',
-                      borderRadius: 10,
-                      border: isSelected ? 'none' : '1px solid var(--color-rule)',
-                      background: isSelected ? 'var(--color-ink)' : 'transparent',
-                      color: isSelected ? 'var(--color-paper)' : 'var(--color-ink)',
-                      transition: 'background 150ms, color 150ms, border-color 150ms',
-                      cursor: 'pointer',
-                    }}
+                    className={[
+                      'flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl transition-colors border',
+                      isSelected
+                        ? 'bg-[#0a0a0a] text-white border-transparent dark:bg-white/90 dark:text-[#0a0a0a]'
+                        : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-[#0a0a0a] dark:text-white hover:bg-black/8 dark:hover:bg-white/8',
+                    ].join(' ')}
                   >
                     <Icon size={18} />
-                    <span style={{ fontSize: 10, fontWeight: 500 }}>
+                    <span className="text-[11px] font-medium">
                       {CATEGORY_CONFIG[cat].label}
                     </span>
                   </button>
@@ -308,50 +277,41 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
             </div>
           </div>
 
-          <div style={{ height: 1, background: 'var(--color-rule)', margin: '8px 20px' }} />
+          {/* Date + Note in a glass card */}
+          <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 overflow-hidden mb-4">
+            {/* Date row */}
+            <div
+              className="flex items-center px-4 h-12 cursor-pointer"
+              onClick={openDatePicker}
+            >
+              <Calendar size={16} className="text-black/40 dark:text-white/40 mr-2.5 flex-shrink-0" />
+              <span className="text-black/50 dark:text-white/50 text-[13px] flex-1">Date</span>
+              <span className="text-[#0a0a0a] dark:text-white text-[13px]">{formatDate(date)}</span>
+              <span className="text-black/40 dark:text-white/40 text-lg ml-1 leading-none">›</span>
+              <input
+                ref={dateInputRef}
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="sr-only"
+                aria-label="Select date"
+                tabIndex={-1}
+              />
+            </div>
 
-          {/* Date row */}
-          <div
-            className="flex items-center px-5"
-            style={{ height: 52, cursor: 'pointer' }}
-            onClick={openDatePicker}
-          >
-            <Calendar size={16} style={{ color: 'var(--color-muted)', marginRight: 10, flexShrink: 0 }} />
-            <span style={{ color: 'var(--color-muted)', fontSize: 13, flex: 1 }}>Date</span>
-            <span style={{ color: 'var(--color-ink)', fontSize: 13 }}>{formatDate(date)}</span>
-            <span style={{ color: 'var(--color-muted)', fontSize: 18, marginLeft: 4, lineHeight: 1 }}>›</span>
-            <input
-              ref={dateInputRef}
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="sr-only"
-              aria-label="Select date"
-              tabIndex={-1}
-            />
-          </div>
+            <div className="h-px bg-black/8 dark:bg-white/8 mx-4" />
 
-          <div style={{ height: 1, background: 'var(--color-rule)', margin: '0 20px' }} />
-
-          {/* Note row */}
-          <div className="flex items-center px-5" style={{ height: 52 }}>
-            <FileEdit size={16} style={{ color: 'var(--color-muted)', marginRight: 10, flexShrink: 0 }} />
-            <input
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Add a note…"
-              style={{
-                flex: 1,
-                color: 'var(--color-ink)',
-                fontSize: 13,
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                caretColor: 'var(--color-ink)',
-              }}
-              className="placeholder:text-[color:var(--color-muted)]"
-            />
+            {/* Note row */}
+            <div className="flex items-center px-4 h-12">
+              <FileEdit size={16} className="text-black/40 dark:text-white/40 mr-2.5 flex-shrink-0" />
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Add a note…"
+                className="flex-1 bg-transparent border-none outline-none text-[#0a0a0a] dark:text-white text-[13px] placeholder:text-black/30 dark:placeholder:text-white/30"
+              />
+            </div>
           </div>
 
         </div>

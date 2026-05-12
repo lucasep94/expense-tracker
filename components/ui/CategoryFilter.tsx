@@ -13,7 +13,7 @@ const categories: (ExpenseCategory | 'all')[] = ['all', 'food', 'transport', 'bi
 export function CategoryFilter({ selectedCategory, onSelectCategory }: CategoryFilterProps) {
   return (
     <div className="overflow-x-auto scrollbar-hide">
-      <div className="flex gap-[6px] pb-1" style={{ width: 'max-content' }}>
+      <div className="flex gap-2 pb-1 w-max">
         {categories.map((category) => {
           const isSelected = selectedCategory === category;
           const label = category === 'all' ? 'All' : CATEGORY_CONFIG[category].label;
@@ -23,10 +23,10 @@ export function CategoryFilter({ selectedCategory, onSelectCategory }: CategoryF
               key={category}
               onClick={() => onSelectCategory(category)}
               className={cn(
-                'px-3 py-[5px] rounded-2xl text-[12px] font-medium whitespace-nowrap transition-all duration-[120ms]',
+                'whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition-colors border',
                 isSelected
-                  ? 'bg-[var(--color-ink)] text-[var(--color-paper)] border border-transparent'
-                  : 'bg-transparent text-[var(--color-body)] border border-[var(--color-rule)]'
+                  ? 'bg-[#0a0a0a] text-white border-transparent dark:bg-white/90 dark:text-[#0a0a0a] font-semibold'
+                  : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-black/50 dark:text-white/50 hover:bg-black/8 dark:hover:bg-white/8'
               )}
             >
               {label}

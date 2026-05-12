@@ -16,7 +16,7 @@ interface SwipeableRowProps {
   children: React.ReactNode;
 }
 
-export default function SwipeableRow({ expense, onDelete, isLast, children }: SwipeableRowProps) {
+export default function SwipeableRow({ expense, onDelete, children }: SwipeableRowProps) {
   const x = useMotionValue(0);
   const [confirming, setConfirming] = useState(false);
 
@@ -43,24 +43,12 @@ export default function SwipeableRow({ expense, onDelete, isLast, children }: Sw
   }
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        overflow: 'hidden',
-        borderBottom: isLast ? 'none' : '1px solid var(--color-rule)',
-      }}
-    >
+    <div className="relative overflow-hidden rounded-2xl">
       {/* Action layer behind the row */}
       <motion.div
+        className="absolute right-0 top-0 bottom-0 flex items-stretch bg-red-500/90 dark:bg-red-400/90 rounded-2xl"
         style={{
-          position: 'absolute',
-          right: 0,
-          top: 0,
-          bottom: 0,
           width: CONFIRM_WIDTH,
-          background: 'var(--color-accent)',
-          display: 'flex',
-          alignItems: 'stretch',
           opacity: confirming ? 1 : deleteOpacity,
         }}
       >
@@ -68,54 +56,22 @@ export default function SwipeableRow({ expense, onDelete, isLast, children }: Sw
           <>
             <button
               onClick={handleCancel}
-              style={{
-                flex: 1,
-                background: 'rgba(0,0,0,0.18)',
-                border: 'none',
-                color: 'white',
-                fontSize: 11,
-                fontWeight: 600,
-                letterSpacing: '0.4px',
-                cursor: 'pointer',
-              }}
+              className="flex-1 bg-black/20 border-none text-white text-[11px] font-semibold tracking-wider cursor-pointer"
             >
               CANCEL
             </button>
             <button
               onClick={handleConfirm}
-              style={{
-                flex: 1,
-                background: 'transparent',
-                border: 'none',
-                color: 'white',
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '0.4px',
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 3,
-              }}
+              className="flex-1 bg-transparent border-none text-white text-[11px] font-bold tracking-wider cursor-pointer flex flex-col items-center justify-center gap-1"
             >
               <Trash2 size={14} color="white" strokeWidth={2} />
               DELETE
             </button>
           </>
         ) : (
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 3,
-            }}
-          >
+          <div className="flex-1 flex flex-col items-center justify-center gap-1">
             <Trash2 size={16} color="white" strokeWidth={1.8} />
-            <span style={{ color: 'white', fontSize: 10, fontWeight: 600, letterSpacing: '0.4px' }}>
+            <span className="text-white text-[10px] font-semibold tracking-wider">
               DELETE
             </span>
           </div>
@@ -128,7 +84,13 @@ export default function SwipeableRow({ expense, onDelete, isLast, children }: Sw
         dragDirectionLock
         dragConstraints={{ left: MAX_DRAG, right: 0 }}
         dragElastic={0}
-        style={{ x, width: '100%', background: 'var(--color-paper)', touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none' }}
+        style={{
+          x,
+          width: '100%',
+          touchAction: 'pan-y',
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
+        }}
         onDragEnd={handleDragEnd}
       >
         {children}
