@@ -124,6 +124,25 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .stagger-5 { animation-delay: 0.25s; }
 .stagger-6 { animation-delay: 0.3s; }
 
+/* iOS safe-area bottom nav — constant() for iOS 11.0/11.1, env() for 11.2+ */
+.bottom-nav-safe {
+  /* fallback height for browsers that don't support env() */
+  height: 70px;
+  padding-bottom: 0px;
+  /* iOS 11.0 / 11.1 */
+  height: calc(70px + constant(safe-area-inset-bottom, 0px));
+  padding-bottom: constant(safe-area-inset-bottom, 0px);
+  /* iOS 11.2+ / all modern browsers */
+  height: calc(70px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* App shell — dvh with vh fallback for older iOS Safari */
+.app-shell {
+  height: 100vh; /* fallback */
+  height: 100dvh;
+}
+
 /* Hide scrollbar for category filter */
 .scrollbar-hide {
   -ms-overflow-style: none;

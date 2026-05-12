@@ -152,7 +152,7 @@ export default function Home() {
   };
 
   return (
-    <div className="h-dvh max-w-[390px] mx-auto flex flex-col bg-[#f5f5f5] dark:bg-[#0a0a0a] font-sans">
+    <div className="app-shell max-w-[390px] mx-auto flex flex-col bg-[#f5f5f5] dark:bg-[#0a0a0a] font-sans">
       {/* ── Offline banner ── */}
       {!isOnline && (
         <div className="shrink-0 px-4 py-2 bg-amber-500/90 dark:bg-amber-600/90 text-white text-[12px] font-medium text-center">

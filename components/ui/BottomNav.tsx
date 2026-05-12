@@ -19,11 +19,7 @@ const tabs: { id: Tab; icon: React.ComponentType<{ size?: number; strokeWidth?: 
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   return (
     <nav
-      className="shrink-0 flex border-t border-black/[0.07] bg-white/60 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.04]"
-      style={{
-        height: 'calc(70px + env(safe-area-inset-bottom, 0px))',
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-      }}
+      className="bottom-nav-safe shrink-0 flex border-t border-black/[0.07] bg-white/60 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.04]"
     >
       {tabs.map(({ id, icon: Icon, label }) => {
         const active = activeTab === id
