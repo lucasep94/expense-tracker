@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ExpenseRow, ExpenseInsert as DbExpenseInsert } from '@/lib/supabase/database.types';
 import { ExpenseInsert, getSignedAmount } from '@/lib/types';
+import { enqueue, getQueue, dequeue } from '@/lib/offline/queue';
 
 export function useExpenses(userId: string | undefined) {
   const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
@@ -11,7 +12,6 @@ export function useExpenses(userId: string | undefined) {
   const [error, setError] = useState<string | null>(null);
   const supabase = createClient();
 
-  // Fetch expenses
   const fetchExpenses = useCallback(async () => {
     if (!userId) {
       setExpenses([]);
@@ -37,7 +37,6 @@ export function useExpenses(userId: string | undefined) {
     setLoading(false);
   }, [userId, supabase]);
 
-  // Add expense
   const addExpense = useCallback(async (expense: ExpenseInsert) => {
     if (!userId) return { error: 'Not authenticated' };
 
@@ -51,42 +50,72 @@ export function useExpenses(userId: string | undefined) {
       is_recurring: expense.is_recurring ?? false,
     };
 
+    if (!navigator.onLine) {
+      const localId = `local_${Date.now()}`;
+      const optimistic: ExpenseRow = {
+        id: localId,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        user_id: insertData.user_id,
+        description: insertData.description,
+        amount: insertData.amount,
+        category: insertData.category ?? 'other',
+        date: insertData.date ?? new Date().toISOString(),
+        type: insertData.type,
+        is_recurring: insertData.is_recurring ?? false,
+      };
+      setExpenses(prev =>
+        [optimistic, ...prev].sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        )
+      );
+      enqueue({ id: localId, type: 'add', payload: insertData as Record<string, unknown>, localId });
+      return { data: optimistic };
+    }
+
     const { data, error: insertError } = await supabase
       .from('expenses')
       .insert(insertData)
       .select()
       .single();
 
-    if (insertError) {
-      return { error: insertError.message };
-    }
+    if (insertError) return { error: insertError.message };
 
-    setExpenses(prev => {
-      const updated = [data, ...prev];
-      return [...updated].sort((a, b) =>
-        new Date(b.date).getTime() - new Date(a.date).getTime()
-      );
-    });
+    setExpenses(prev =>
+      [data, ...prev].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      )
+    );
     return { data };
   }, [userId, supabase]);
 
-  // Delete expense
   const deleteExpense = useCallback(async (expenseId: string) => {
+    if (!navigator.onLine) {
+      setExpenses(prev => prev.filter(e => e.id !== expenseId));
+      enqueue({ id: `del_${expenseId}`, type: 'delete', payload: { id: expenseId } });
+      return { success: true };
+    }
+
     const { error: deleteError } = await supabase
       .from('expenses')
       .delete()
       .eq('id', expenseId);
 
-    if (deleteError) {
-      return { error: deleteError.message };
-    }
+    if (deleteError) return { error: deleteError.message };
 
     setExpenses(prev => prev.filter(e => e.id !== expenseId));
     return { success: true };
   }, [supabase]);
 
-  // Update expense
   const updateExpense = useCallback(async (expenseId: string, updates: Partial<ExpenseInsert>) => {
+    if (!navigator.onLine) {
+      setExpenses(prev =>
+        prev.map(e => e.id === expenseId ? { ...e, ...updates } : e)
+      );
+      enqueue({ id: `upd_${expenseId}`, type: 'update', payload: { id: expenseId, ...updates } });
+      return { data: null };
+    }
+
     const { data, error: updateError } = await supabase
       .from('expenses')
       .update(updates)
@@ -94,16 +123,49 @@ export function useExpenses(userId: string | undefined) {
       .select()
       .single();
 
-    if (updateError) {
-      return { error: updateError.message };
-    }
+    if (updateError) return { error: updateError.message };
 
     setExpenses(prev => prev.map(e => e.id === expenseId ? data : e));
     return { data };
   }, [supabase]);
 
-  // Daily spend (expenses only) for each day of the given month.
-  // Defaults to current month. For past months shows all days; for current month up to today.
+  // Drain the offline queue when we come back online
+  useEffect(() => {
+    const drain = async () => {
+      if (!userId) return;
+      const queue = getQueue();
+      if (queue.length === 0) return;
+
+      for (const mutation of queue) {
+        try {
+          if (mutation.type === 'add') {
+            const { localId, ...rest } = mutation;
+            void localId;
+            const insertData = rest.payload as DbExpenseInsert;
+            const { data } = await supabase.from('expenses').insert(insertData).select().single();
+            if (data && mutation.localId) {
+              setExpenses(prev =>
+                prev.map(e => e.id === mutation.localId ? data : e)
+              );
+            }
+          } else if (mutation.type === 'update') {
+            const { id, ...updates } = mutation.payload as { id: string } & Partial<ExpenseInsert>;
+            await supabase.from('expenses').update(updates).eq('id', id);
+          } else if (mutation.type === 'delete') {
+            const { id } = mutation.payload as { id: string };
+            await supabase.from('expenses').delete().eq('id', id);
+          }
+          dequeue(mutation.id);
+        } catch {
+          // Leave mutation in queue to retry next time
+        }
+      }
+    };
+
+    window.addEventListener('online', drain);
+    return () => window.removeEventListener('online', drain);
+  }, [userId, supabase]);
+
   const getSparklineData = useCallback((year?: number, month?: number) => {
     const now = new Date();
     const targetYear = year ?? now.getFullYear();
@@ -125,7 +187,6 @@ export function useExpenses(userId: string | undefined) {
     return daily;
   }, [expenses]);
 
-  // Monthly stats for the given month (defaults to current month).
   const getMonthlyStats = useCallback((year?: number, month?: number) => {
     const now = new Date();
     const targetYear = year ?? now.getFullYear();
@@ -150,15 +211,10 @@ export function useExpenses(userId: string | undefined) {
       ? 0
       : Math.round(((currentTotal - lastTotal) / lastTotal) * 100);
 
-    return {
-      total: currentTotal,
-      percentageChange,
-    };
+    return { total: currentTotal, percentageChange };
   }, [expenses]);
 
   useEffect(() => {
-    // Initial and dependency-driven fetch for this hook.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchExpenses();
   }, [fetchExpenses]);
 
