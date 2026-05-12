@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
+import { m, useMotionValue, useTransform, animate } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import type { Expense } from '@/lib/types';
 
@@ -46,7 +46,7 @@ export default function SwipeableRow({ expense, onDelete, children, onTap }: Swi
   return (
     <div className="relative overflow-hidden rounded-2xl">
       {/* Action layer behind the row */}
-      <motion.div
+      <m.div
         className="absolute right-0 top-0 bottom-0 flex items-stretch bg-red-500/90 dark:bg-red-400/90 rounded-2xl"
         style={{
           width: CONFIRM_WIDTH,
@@ -77,10 +77,10 @@ export default function SwipeableRow({ expense, onDelete, children, onTap }: Swi
             </span>
           </div>
         )}
-      </motion.div>
+      </m.div>
 
       {/* Row foreground — draggable */}
-      <motion.div
+      <m.div
         drag={confirming ? false : 'x'}
         dragDirectionLock
         dragConstraints={{ left: MAX_DRAG, right: 0 }}
@@ -103,7 +103,7 @@ export default function SwipeableRow({ expense, onDelete, children, onTap }: Swi
         }}
       >
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

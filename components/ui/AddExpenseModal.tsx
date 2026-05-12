@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useReducer, useRef, useEffect } from 'react';
 import {
-  motion,
+  m,
   AnimatePresence,
   useMotionValue,
   animate,
@@ -51,13 +51,82 @@ const SPRING_OPEN  = { type: 'spring', stiffness: 350, damping: 36 } as const;
 const SPRING_CLOSE = { type: 'spring', stiffness: 300, damping: 30 } as const;
 const SPRING_SNAP  = { type: 'spring', stiffness: 400, damping: 40 } as const;
 
+// ── Form state ────────────────────────────────────────────────────────────────
+
+interface FormState {
+  note: string;
+  amount: string;
+  category: ExpenseCategory;
+  date: string;
+  type: ExpenseType;
+  errors: { amount?: string; description?: string; date?: string };
+}
+
+type FormAction =
+  | { type: 'OPEN'; payload: FormState }
+  | { type: 'SET_NOTE'; note: string }
+  | { type: 'SET_AMOUNT'; amount: string }
+  | { type: 'SET_CATEGORY'; category: ExpenseCategory }
+  | { type: 'SET_DATE'; date: string }
+  | { type: 'SET_TYPE'; expenseType: ExpenseType }
+  | { type: 'CLEAR_ERROR'; field: 'amount' | 'description' | 'date' }
+  | { type: 'SET_ERRORS'; errors: FormState['errors'] };
+
+function formReducer(state: FormState, action: FormAction): FormState {
+  switch (action.type) {
+    case 'OPEN':
+      return action.payload;
+    case 'SET_NOTE':
+      return { ...state, note: action.note };
+    case 'SET_AMOUNT':
+      return { ...state, amount: action.amount };
+    case 'SET_CATEGORY':
+      return { ...state, category: action.category };
+    case 'SET_DATE':
+      return { ...state, date: action.date };
+    case 'SET_TYPE':
+      return { ...state, type: action.expenseType };
+    case 'CLEAR_ERROR':
+      return { ...state, errors: { ...state.errors, [action.field]: undefined } };
+    case 'SET_ERRORS':
+      return { ...state, errors: action.errors };
+  }
+}
+
+function makeInitialFormState(
+  mode: 'add' | 'edit',
+  initialType: 'expense' | 'income' | 'transfer' | undefined,
+  initialValues: InitialValues | undefined,
+): FormState {
+  const today = new Date().toISOString().split('T')[0];
+  if (mode === 'edit' && initialValues) {
+    return {
+      note: initialValues.description ?? '',
+      amount: initialValues.amount != null ? String(initialValues.amount) : '',
+      category: initialValues.category ?? 'food',
+      date: initialValues.date ? initialValues.date.split('T')[0] : today,
+      type: initialValues.type ?? 'expense',
+      errors: {},
+    };
+  }
+  return {
+    note: '',
+    amount: '',
+    category: 'food',
+    date: today,
+    type: initialType === 'income' ? 'income' : 'expense',
+    errors: {},
+  };
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
+
 export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialType, mode = 'add', initialValues }: AddExpenseModalProps) {
-  const [note, setNote] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>('food');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [type, setType] = useState<ExpenseType>(initialType === 'income' ? 'income' : 'expense');
-  const [errors, setErrors] = useState<{ amount?: string; description?: string; date?: string }>({});
+  const [{ note, amount, category, date, type, errors }, dispatch] = useReducer(
+    formReducer,
+    undefined,
+    () => makeInitialFormState(mode, initialType, initialValues),
+  );
 
   const amountRef = useRef<HTMLInputElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -65,23 +134,10 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
   const y = useMotionValue(SHEET_HEIGHT);
   const dragControls = useDragControls();
 
-  // Hydrate form when modal opens
+  // Hydrate form with a single dispatch when the modal opens
   useEffect(() => {
     if (!isOpen) return;
-    setErrors({});
-    if (mode === 'edit' && initialValues) {
-      setNote(initialValues.description ?? '');
-      setAmount(initialValues.amount != null ? String(initialValues.amount) : '');
-      setCategory(initialValues.category ?? 'food');
-      setDate(initialValues.date ? initialValues.date.split('T')[0] : new Date().toISOString().split('T')[0]);
-      setType(initialValues.type ?? 'expense');
-    } else {
-      setNote('');
-      setAmount('');
-      setCategory('food');
-      setDate(new Date().toISOString().split('T')[0]);
-      setType(initialType === 'income' ? 'income' : 'expense');
-    }
+    dispatch({ type: 'OPEN', payload: makeInitialFormState(mode, initialType, initialValues) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
@@ -97,14 +153,11 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
   }, [isOpen, y]);
 
   const triggerClose = () => {
-    animate(y, SHEET_HEIGHT, {
-      ...SPRING_CLOSE,
-      onComplete: onClose,
-    });
+    animate(y, SHEET_HEIGHT, { ...SPRING_CLOSE, onComplete: onClose });
   };
 
   const validate = (): boolean => {
-    const newErrors: typeof errors = {};
+    const newErrors: FormState['errors'] = {};
     const numAmount = parseFloat(amount);
     if (!amount || isNaN(numAmount) || numAmount <= 0) {
       newErrors.amount = 'Enter a valid amount';
@@ -122,7 +175,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
     if (selectedDate > oneYearFuture) {
       newErrors.date = 'Date is too far in the future';
     }
-    setErrors(newErrors);
+    dispatch({ type: 'SET_ERRORS', errors: newErrors });
     return Object.keys(newErrors).length === 0;
   };
 
@@ -142,12 +195,8 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
     const shouldDismiss =
       info.velocity.y > DISMISS_VELOCITY ||
       (info.offset.y > DISMISS_DISTANCE && info.velocity.y >= 0);
-
     if (shouldDismiss) {
-      animate(y, SHEET_HEIGHT, {
-        ...SPRING_CLOSE,
-        onComplete: onClose,
-      });
+      animate(y, SHEET_HEIGHT, { ...SPRING_CLOSE, onComplete: onClose });
     } else {
       animate(y, 0, SPRING_SNAP);
     }
@@ -155,7 +204,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
 
   const canSave = note.trim().length > 0 && !!amount && parseFloat(amount) > 0;
 
-  const formatDate = (dateStr: string) => {
+  const formatDateLabel = (dateStr: string) => {
     const today = new Date().toISOString().split('T')[0];
     if (dateStr === today) return 'Today';
     return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -176,7 +225,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
       {/* Backdrop */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <m.div
             key="backdrop"
             className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}
@@ -190,7 +239,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
       </AnimatePresence>
 
       {/* Sheet */}
-      <motion.div
+      <m.div
         drag="y"
         dragControls={dragControls}
         dragListener={false}
@@ -201,17 +250,14 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
         aria-hidden={!isOpen}
         aria-modal={isOpen}
         role="dialog"
-        className="fixed bottom-0 left-0 right-0 z-50 mx-auto flex flex-col bg-[#f5f5f5] dark:bg-[#0f0f0f] font-sans"
-        style={{
-          maxWidth: 390,
-          height: SHEET_HEIGHT,
-          y,
-          borderRadius: '28px 28px 0 0',
-          overflow: 'hidden',
-          pointerEvents: isOpen ? 'auto' : 'none',
-          borderTop: '1px solid rgba(0,0,0,0.08)',
-          visibility: isOpen ? 'visible' : 'hidden',
-        }}
+        className={[
+          'fixed bottom-0 left-0 right-0 z-50 mx-auto flex flex-col',
+          'bg-[#f5f5f5] dark:bg-[#0f0f0f] font-sans',
+          'max-w-[390px] h-[600px] rounded-t-[28px] overflow-hidden',
+          'border-t border-black/8 dark:border-white/8',
+          isOpen ? 'pointer-events-auto visible' : 'pointer-events-none invisible',
+        ].join(' ')}
+        style={{ y }}
       >
         {/* Drag Handle */}
         <div
@@ -249,7 +295,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
             return (
               <button
                 key={t}
-                onClick={() => setType(t)}
+                onClick={() => dispatch({ type: 'SET_TYPE', expenseType: t })}
                 className={[
                   'rounded-full px-4 py-1.5 text-sm capitalize transition-colors border',
                   isActive
@@ -264,7 +310,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
         </div>
 
         {/* Amount */}
-        <div className="mx-5 mb-1 shrink-0 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-5 py-5">
+        <div className="mx-5 mb-1 shrink-0 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 p-5">
           <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 mb-2 font-medium">
             Amount
           </p>
@@ -277,8 +323,8 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
               value={amount}
               onChange={(e) => {
                 const normalized = e.target.value.replace(/,/g, '.');
-                setAmount(normalized.replace(/[^0-9.]/g, ''));
-                if (errors.amount) setErrors(prev => ({ ...prev, amount: undefined }));
+                dispatch({ type: 'SET_AMOUNT', amount: normalized.replace(/[^0-9.]/g, '') });
+                if (errors.amount) dispatch({ type: 'CLEAR_ERROR', field: 'amount' });
               }}
               placeholder="0.00"
               className="flex-1 min-w-0 bg-transparent border-none outline-none text-[#0a0a0a] dark:text-white text-[44px] font-bold leading-none tracking-[-1px] tabular-nums placeholder:text-black/20 dark:placeholder:text-white/20"
@@ -304,7 +350,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
                 return (
                   <button
                     key={cat}
-                    onClick={() => setCategory(cat)}
+                    onClick={() => dispatch({ type: 'SET_CATEGORY', category: cat })}
                     className={[
                       'flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl transition-colors border',
                       isSelected
@@ -330,27 +376,29 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
               : 'border-black/8 dark:border-white/8',
           ].join(' ')}>
             {/* Date row */}
-            <div
-              className="flex items-center px-4 h-12 cursor-pointer"
+            <button
+              type="button"
+              className="flex w-full items-center px-4 h-12 cursor-pointer text-left"
               onClick={openDatePicker}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDatePicker(); } }}
             >
               <Calendar size={16} className="text-black/40 dark:text-white/40 mr-2.5 flex-shrink-0" />
               <span className="text-black/50 dark:text-white/50 text-[13px] flex-1">Date</span>
-              <span className="text-[#0a0a0a] dark:text-white text-[13px]">{formatDate(date)}</span>
+              <span className="text-[#0a0a0a] dark:text-white text-[13px]">{formatDateLabel(date)}</span>
               <span className="text-black/40 dark:text-white/40 text-lg ml-1 leading-none">›</span>
               <input
                 ref={dateInputRef}
                 type="date"
                 value={date}
                 onChange={(e) => {
-                  setDate(e.target.value);
-                  if (errors.date) setErrors(prev => ({ ...prev, date: undefined }));
+                  dispatch({ type: 'SET_DATE', date: e.target.value });
+                  if (errors.date) dispatch({ type: 'CLEAR_ERROR', field: 'date' });
                 }}
                 className="sr-only"
                 aria-label="Select date"
                 tabIndex={-1}
               />
-            </div>
+            </button>
 
             <div className="h-px bg-black/8 dark:bg-white/8 mx-4" />
 
@@ -361,8 +409,8 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
                 type="text"
                 value={note}
                 onChange={(e) => {
-                  setNote(e.target.value);
-                  if (errors.description) setErrors(prev => ({ ...prev, description: undefined }));
+                  dispatch({ type: 'SET_NOTE', note: e.target.value });
+                  if (errors.description) dispatch({ type: 'CLEAR_ERROR', field: 'description' });
                 }}
                 placeholder="Add a note…"
                 className="flex-1 bg-transparent border-none outline-none text-[#0a0a0a] dark:text-white text-[13px] placeholder:text-black/30 dark:placeholder:text-white/30"
@@ -376,7 +424,7 @@ export function AddExpenseModal({ isOpen, onClose, onSubmit, isLoading, initialT
           )}
 
         </div>
-      </motion.div>
+      </m.div>
     </>
   );
 }

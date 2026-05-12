@@ -17,18 +17,19 @@ export function CategoryBreakdown({ expenses, budgets }: CategoryBreakdownProps)
       .reduce((sum, e) => sum + e.amount, 0);
 
     return CATEGORIES
-      .map(cat => {
+      .reduce<{ cat: typeof CATEGORIES[number]; spent: number; budget: typeof budgets[number] | undefined; pctOfTotal: number; pctOfBudget: number | null }[]>((acc, cat) => {
         const spent = expenses
           .filter(e => e.type === 'expense' && e.category === cat)
           .reduce((sum, e) => sum + e.amount, 0);
         const budget = budgets.find(b => b.category === cat);
+        if (spent === 0 && !budget) return acc;
         const pctOfTotal = totalSpend > 0 ? (spent / totalSpend) * 100 : 0;
         const pctOfBudget = budget && budget.monthly_limit > 0
           ? (spent / budget.monthly_limit) * 100
           : null;
-        return { cat, spent, budget, pctOfTotal, pctOfBudget };
-      })
-      .filter(r => r.spent > 0 || r.budget)
+        acc.push({ cat, spent, budget, pctOfTotal, pctOfBudget });
+        return acc;
+      }, [])
       .sort((a, b) => b.spent - a.spent);
   }, [expenses, budgets]);
 
@@ -51,8 +52,8 @@ export function CategoryBreakdown({ expenses, budgets }: CategoryBreakdownProps)
           >
             {/* Header row */}
             <div className="flex items-center gap-3 mb-2.5">
-              <div className="w-8 h-8 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
-                <CategoryIcon category={cat} className="w-[15px] h-[15px] stroke-[1.5]" />
+              <div className="size-8 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
+                <CategoryIcon category={cat} className="size-[15px] stroke-[1.5]" />
               </div>
               <span className="flex-1 text-[13px] font-semibold text-[#0a0a0a] dark:text-white">
                 {CATEGORY_CONFIG[cat].label}

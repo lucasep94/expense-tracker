@@ -1,6 +1,6 @@
 'use client'
 import { LayoutDashboard, Receipt, BarChart2, Settings } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings'
 
@@ -34,9 +34,9 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
             className="relative flex flex-1 flex-col items-center gap-1 py-3"
           >
             {active && (
-              <motion.div
+              <m.div
                 layoutId="nav-indicator"
-                className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-black dark:bg-white"
+                className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-[#0a0a0a] dark:bg-white"
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
