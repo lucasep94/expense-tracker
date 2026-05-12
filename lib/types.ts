@@ -1,10 +1,11 @@
 import {
   ExpenseRow,
-  ExpenseCategory
+  ExpenseCategory,
+  BudgetRow,
 } from './supabase/database.types';
 
 // Re-export from database types
-export type { ExpenseCategory };
+export type { ExpenseCategory, BudgetRow };
 export type ExpenseType = 'expense' | 'income';
 
 // Use the database row type as the main Expense type
