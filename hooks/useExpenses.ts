@@ -102,50 +102,52 @@ export function useExpenses(userId: string | undefined) {
     return { data };
   }, [supabase]);
 
-  // Daily spend (expenses only) for each day of the current month up to today.
-  // Returns one entry per day from the 1st through today, so the sparkline
-  // reflects the actual shape of spending across the month.
-  const getSparklineData = useCallback(() => {
+  // Daily spend (expenses only) for each day of the given month.
+  // Defaults to current month. For past months shows all days; for current month up to today.
+  const getSparklineData = useCallback((year?: number, month?: number) => {
     const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    const today = now.getDate();
+    const targetYear = year ?? now.getFullYear();
+    const targetMonth = month ?? now.getMonth();
+    const isCurrentMonth = targetYear === now.getFullYear() && targetMonth === now.getMonth();
+    const lastDay = isCurrentMonth
+      ? now.getDate()
+      : new Date(targetYear, targetMonth + 1, 0).getDate();
 
-    const daily = new Array(today).fill(0);
+    const daily = new Array(lastDay).fill(0);
     for (const e of expenses) {
       if (e.type !== 'expense') continue;
       const d = new Date(e.date);
-      if (d.getMonth() !== currentMonth || d.getFullYear() !== currentYear) continue;
+      if (d.getMonth() !== targetMonth || d.getFullYear() !== targetYear) continue;
       const day = d.getDate();
-      if (day < 1 || day > today) continue;
+      if (day < 1 || day > lastDay) continue;
       daily[day - 1] += e.amount;
     }
     return daily;
   }, [expenses]);
 
-  // Calculate monthly stats
-  const getMonthlyStats = useCallback(() => {
+  // Monthly stats for the given month (defaults to current month).
+  const getMonthlyStats = useCallback((year?: number, month?: number) => {
     const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-    const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-    const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+    const targetYear = year ?? now.getFullYear();
+    const targetMonth = month ?? now.getMonth();
+    const prevMonth = targetMonth === 0 ? 11 : targetMonth - 1;
+    const prevMonthYear = targetMonth === 0 ? targetYear - 1 : targetYear;
 
     const currentMonthExpenses = expenses.filter(e => {
       const date = new Date(e.date);
-      return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+      return date.getMonth() === targetMonth && date.getFullYear() === targetYear;
     });
 
     const lastMonthExpenses = expenses.filter(e => {
       const date = new Date(e.date);
-      return date.getMonth() === lastMonth && date.getFullYear() === lastMonthYear;
+      return date.getMonth() === prevMonth && date.getFullYear() === prevMonthYear;
     });
 
     const currentTotal = currentMonthExpenses.reduce((sum, e) => sum + getSignedAmount(e.amount, e.type), 0);
     const lastTotal = lastMonthExpenses.reduce((sum, e) => sum + getSignedAmount(e.amount, e.type), 0);
 
-    const percentageChange = lastTotal === 0 
-      ? 0 
+    const percentageChange = lastTotal === 0
+      ? 0
       : Math.round(((currentTotal - lastTotal) / lastTotal) * 100);
 
     return {

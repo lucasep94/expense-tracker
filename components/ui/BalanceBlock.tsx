@@ -8,6 +8,7 @@ interface BalanceBlockProps {
   trendDelta?: string;
   trendDirection?: 'up' | 'down';
   sparklinePoints?: number[];
+  onPeriodClick?: () => void;
 }
 
 const CalendarIcon = () => (
@@ -42,7 +43,7 @@ const TrendDownIcon = () => (
   </svg>
 );
 
-export function BalanceBlock({ amount, period, trendDelta, trendDirection, sparklinePoints }: BalanceBlockProps) {
+export function BalanceBlock({ amount, period, trendDelta, trendDirection, sparklinePoints, onPeriodClick }: BalanceBlockProps) {
   const formatted = Math.abs(amount).toFixed(2);
   const [intRaw, dec] = formatted.split('.');
   const intStr = Number(intRaw).toLocaleString('en-US');
@@ -57,10 +58,21 @@ export function BalanceBlock({ amount, period, trendDelta, trendDirection, spark
         <span className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium">
           Balance
         </span>
-        <span className="text-[11px] text-black/40 dark:text-white/40 flex items-center">
-          <CalendarIcon />
-          {period}
-        </span>
+        {onPeriodClick ? (
+          <button
+            onClick={onPeriodClick}
+            className="text-[11px] text-black/40 dark:text-white/40 flex items-center gap-0.5 hover:text-black/60 dark:hover:text-white/60 transition-colors"
+          >
+            <CalendarIcon />
+            {period}
+            <span className="text-[9px] leading-none ml-0.5">▾</span>
+          </button>
+        ) : (
+          <span className="text-[11px] text-black/40 dark:text-white/40 flex items-center">
+            <CalendarIcon />
+            {period}
+          </span>
+        )}
       </div>
 
       {/* Amount row */}
