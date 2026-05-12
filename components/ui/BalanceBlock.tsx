@@ -6,6 +6,7 @@ interface BalanceBlockProps {
   amount: number;
   period: string;
   trendDelta?: string;
+  trendDirection?: 'up' | 'down';
   sparklinePoints?: number[];
 }
 
@@ -19,7 +20,7 @@ const CalendarIcon = () => (
     strokeWidth="1.8"
     strokeLinecap="round"
     strokeLinejoin="round"
-    style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 3 }}
+    className="inline-block align-middle mr-1"
     aria-hidden="true"
   >
     <rect x="4" y="5" width="16" height="15" rx="1.5" />
@@ -27,82 +28,68 @@ const CalendarIcon = () => (
   </svg>
 );
 
-export function BalanceBlock({ amount, period, trendDelta, sparklinePoints }: BalanceBlockProps) {
+const TrendUpIcon = () => (
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="3 17 9 11 13 15 21 7" />
+    <polyline points="14 7 21 7 21 14" />
+  </svg>
+);
+
+const TrendDownIcon = () => (
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="3 7 9 13 13 9 21 17" />
+    <polyline points="14 17 21 17 21 10" />
+  </svg>
+);
+
+export function BalanceBlock({ amount, period, trendDelta, trendDirection, sparklinePoints }: BalanceBlockProps) {
   const formatted = Math.abs(amount).toFixed(2);
   const [intRaw, dec] = formatted.split('.');
   const intStr = Number(intRaw).toLocaleString('en-US');
 
+  // For an expense tracker, less spending is good — invert: a "down" delta in spending is positive (emerald).
+  const isPositiveSignal = trendDirection === 'down';
+
   return (
-    <div style={{ paddingTop: 20 }}>
+    <div className="relative rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-5 pt-5 pb-3 overflow-hidden">
       {/* Eyebrow row */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <span
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10,
-            color: 'var(--color-muted)',
-            letterSpacing: '0.6px',
-            textTransform: 'uppercase',
-          }}
-        >
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium">
           Balance
         </span>
-        <span style={{ fontSize: 11, color: 'var(--color-muted)' }}>
+        <span className="text-[11px] text-black/40 dark:text-white/40 flex items-center">
           <CalendarIcon />
           {period}
         </span>
       </div>
 
       {/* Amount row */}
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-        <span style={{ fontSize: 16, color: 'var(--color-body)', fontWeight: 400, lineHeight: 1 }}>
+      <div className="flex items-baseline gap-px">
+        <span className="text-[18px] font-medium leading-none text-black/40 dark:text-white/40">
           $
         </span>
-        <span
-          style={{
-            fontSize: 36,
-            fontWeight: 600,
-            letterSpacing: '-1px',
-            color: 'var(--color-ink)',
-            lineHeight: 1,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
+        <span className="text-[52px] font-bold leading-none tracking-[-2px] tabular-nums text-[#0a0a0a] dark:text-white">
           {intStr}
         </span>
-        <span
-          style={{
-            fontSize: 16,
-            color: 'var(--color-muted)',
-            fontWeight: 400,
-            lineHeight: 1,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
+        <span className="text-[18px] leading-none tabular-nums text-black/40 dark:text-white/40">
           .{dec}
         </span>
       </div>
 
-      {/* Sparkline */}
+      {/* Sparkline + trend pill */}
       {sparklinePoints && sparklinePoints.length >= 2 && (
-        <div style={{ marginTop: 10, position: 'relative' }}>
-          <SparklineChart
-            points={sparklinePoints}
-            width={346}
-            height={56}
-            accent="var(--color-accent)"
-          />
+        <div className="mt-3 relative text-black/30 dark:text-white/30">
+          <SparklineChart points={sparklinePoints} width={310} height={48} />
           {trendDelta && (
             <span
-              style={{
-                position: 'absolute',
-                right: 0,
-                top: -2,
-                fontSize: 11,
-                fontWeight: 600,
-                color: 'var(--color-accent)',
-              }}
+              className={[
+                'absolute right-0 -top-1 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                isPositiveSignal
+                  ? 'bg-emerald-500/10 dark:bg-emerald-400/10 border-emerald-500/20 dark:border-emerald-400/20 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-red-500/10 dark:bg-red-400/10 border-red-500/20 dark:border-red-400/20 text-red-500 dark:text-red-400',
+              ].join(' ')}
             >
+              {trendDirection === 'down' ? <TrendDownIcon /> : <TrendUpIcon />}
               {trendDelta}
             </span>
           )}

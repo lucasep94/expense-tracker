@@ -102,30 +102,25 @@ export function useExpenses(userId: string | undefined) {
     return { data };
   }, [supabase]);
 
-  // Cumulative daily net balance for the current month (up to today)
+  // Daily spend (expenses only) for each day of the current month up to today.
+  // Returns one entry per day from the 1st through today, so the sparkline
+  // reflects the actual shape of spending across the month.
   const getSparklineData = useCallback(() => {
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
     const today = now.getDate();
 
-    const result: number[] = [];
-    let runningTotal = 0;
-    for (let day = 1; day <= today; day++) {
-      const dayNet = expenses
-        .filter(e => {
-          const d = new Date(e.date);
-          return (
-            d.getMonth() === currentMonth &&
-            d.getFullYear() === currentYear &&
-            d.getDate() === day
-          );
-        })
-        .reduce((sum, e) => sum + getSignedAmount(e.amount, e.type), 0);
-      runningTotal += dayNet;
-      result.push(runningTotal);
+    const daily = new Array(today).fill(0);
+    for (const e of expenses) {
+      if (e.type !== 'expense') continue;
+      const d = new Date(e.date);
+      if (d.getMonth() !== currentMonth || d.getFullYear() !== currentYear) continue;
+      const day = d.getDate();
+      if (day < 1 || day > today) continue;
+      daily[day - 1] += e.amount;
     }
-    return result;
+    return daily;
   }, [expenses]);
 
   // Calculate monthly stats

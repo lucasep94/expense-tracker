@@ -23,7 +23,7 @@ function applyClass(resolved: 'light' | 'dark') {
 
 function updateMetaThemeColor(resolved: 'light' | 'dark') {
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#141414' : '#ffffff');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0a0a0a' : '#f5f5f5');
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

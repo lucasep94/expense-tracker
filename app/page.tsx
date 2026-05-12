@@ -18,10 +18,10 @@ import { formatCurrency } from '@/lib/utils';
 type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'dashboard', label: 'DASHBOARD' },
-  { id: 'expenses', label: 'EXPENSES' },
-  { id: 'reports', label: 'REPORTS' },
-  { id: 'settings', label: 'SETTINGS' },
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'expenses', label: 'Expenses' },
+  { id: 'reports', label: 'Reports' },
+  { id: 'settings', label: 'Settings' },
 ];
 
 type DateGroup = { label: string; expenses: Expense[] };
@@ -92,8 +92,8 @@ export default function Home() {
 
   if (authLoading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[var(--color-paper)]">
-        <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--color-muted)' }} />
+      <div className="min-h-dvh flex items-center justify-center bg-[#f5f5f5] dark:bg-[#0a0a0a]">
+        <Loader2 className="w-8 h-8 animate-spin text-black/40 dark:text-white/40" />
       </div>
     );
   }
@@ -104,10 +104,13 @@ export default function Home() {
 
   const userHandle = user.email?.split('@')[0] ?? 'User';
   const userInitial = (user.email?.[0] ?? 'U').toUpperCase();
-  const currentPeriod = new Date().toLocaleDateString('en-US', { month: 'long' });
+  const currentPeriod = new Date().toLocaleDateString('en-US', { month: 'short' });
   const trendDelta = stats.percentageChange !== 0
     ? `${stats.percentageChange < 0 ? '−' : '+'}${Math.abs(stats.percentageChange)}% vs ${getPrevMonthName()}`
     : undefined;
+  const trendDirection: 'up' | 'down' | undefined = stats.percentageChange === 0
+    ? undefined
+    : stats.percentageChange > 0 ? 'up' : 'down';
 
   const filteredExpenses = selectedCategory === 'all'
     ? expenses
@@ -123,64 +126,43 @@ export default function Home() {
   };
 
   return (
-    <div
-      className="h-dvh max-w-[390px] mx-auto flex flex-col"
-      style={{ background: 'var(--color-paper)', fontFamily: 'var(--font-sans)' }}
-    >
+    <div className="h-dvh max-w-[390px] mx-auto flex flex-col bg-[#f5f5f5] dark:bg-[#0a0a0a] font-sans">
       {/* ── Header ── */}
       {activeTab === 'dashboard' ? (
-        <header
-          className="shrink-0 flex items-center justify-between px-[22px]"
-          style={{ paddingTop: 10, paddingBottom: 6, minHeight: 50 }}
-        >
+        <header className="shrink-0 flex items-center justify-between px-[22px] pt-3 pb-2 min-h-[58px]">
           <div>
-            <div style={{ fontSize: 11, color: 'var(--color-muted)', lineHeight: 1.4 }}>
+            <div className="text-[11px] leading-snug text-black/40 dark:text-white/40">
               Good morning
             </div>
-            <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.2px', color: 'var(--color-ink)' }}>
+            <div className="text-[18px] font-bold tracking-tight text-[#0a0a0a] dark:text-white">
               {userHandle}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-            <Search size={18} strokeWidth={1.5} color="var(--color-body)" />
-            <div
-              style={{
-                width: 30, height: 30, borderRadius: 15,
-                background: 'var(--color-panel)',
-                border: '1px solid var(--color-rule)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 11, fontWeight: 600, color: 'var(--color-body)',
-                flexShrink: 0,
-              }}
+          <div className="flex items-center gap-2">
+            <button
+              aria-label="Search"
+              className="w-9 h-9 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#0a0a0a] dark:text-white hover:bg-black/8 dark:hover:bg-white/8 transition-colors"
             >
+              <Search size={16} strokeWidth={1.8} />
+            </button>
+            <div className="w-9 h-9 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[11px] font-semibold text-[#0a0a0a] dark:text-white">
               {userInitial}
             </div>
           </div>
         </header>
       ) : (
-        <header
-          className="shrink-0 flex items-center px-[22px]"
-          style={{ height: 50, borderBottom: '1px solid var(--color-rule)' }}
-        >
-          <h1 style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-ink)' }}>
+        <header className="shrink-0 flex items-center px-[22px] h-[58px] border-b border-black/8 dark:border-white/8">
+          <h1 className="text-[18px] font-bold tracking-tight text-[#0a0a0a] dark:text-white">
             {activeTab === 'expenses' ? 'Expenses'
               : activeTab === 'reports' ? 'Reports'
               : 'Settings'}
           </h1>
           {activeTab === 'expenses' && (
             <>
-              <div style={{ flex: 1 }} />
+              <div className="flex-1" />
               <button
                 onClick={() => setIsModalOpen(true)}
-                style={{
-                  fontSize: 12, fontWeight: 600,
-                  color: 'var(--color-ink)',
-                  padding: '6px 14px',
-                  border: '1px solid var(--color-rule)',
-                  borderRadius: 6,
-                  background: 'transparent',
-                  cursor: 'pointer',
-                }}
+                className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#0a0a0a] dark:text-white hover:bg-black/8 dark:hover:bg-white/8 transition-colors"
               >
                 + Add
               </button>
@@ -190,29 +172,30 @@ export default function Home() {
       )}
 
       {/* ── Scrollable Content ── */}
-      <main className="flex-1 overflow-y-auto" style={{ background: 'var(--color-paper)' }}>
+      <main className="flex-1 overflow-y-auto">
 
         {/* Dashboard Tab */}
         {activeTab === 'dashboard' && (
           <div>
             {expensesLoading ? (
               <div className="flex items-center justify-center py-20">
-                <Loader2 className="w-6 h-6 animate-spin" style={{ color: 'var(--color-muted)' }} />
+                <Loader2 className="w-6 h-6 animate-spin text-black/40 dark:text-white/40" />
               </div>
             ) : (
               <>
                 {/* Balance Block */}
-                <div className="px-[22px]">
+                <div className="px-[22px] pt-2">
                   <BalanceBlock
                     amount={stats.total}
                     period={currentPeriod}
                     trendDelta={trendDelta}
+                    trendDirection={trendDirection}
                     sparklinePoints={sparklinePoints}
                   />
                 </div>
 
                 {/* Category Filter */}
-                <div style={{ padding: '16px 22px 4px' }}>
+                <div className="px-[22px] pt-4 pb-1">
                   <CategoryFilter
                     selectedCategory={selectedCategory}
                     onSelectCategory={setSelectedCategory}
@@ -220,85 +203,58 @@ export default function Home() {
                 </div>
 
                 {/* Transaction List */}
-                <div className="px-[22px]" style={{ paddingBottom: 160 }}>
+                <div className="px-[22px] pb-40">
                   {groups.length === 0 ? (
-                    <p style={{ color: 'var(--color-muted)', textAlign: 'center', padding: '40px 0', fontSize: 13 }}>
+                    <p className="text-black/40 dark:text-white/40 text-center py-10 text-[13px]">
                       No transactions yet
                     </p>
                   ) : (
                     groups.map((group) => (
                       <div key={group.label}>
                         {/* Group header */}
-                        <div style={{ padding: '14px 0 4px' }}>
-                          <span
-                            style={{
-                              fontFamily: 'var(--font-mono)',
-                              fontSize: 10,
-                              color: 'var(--color-muted)',
-                              letterSpacing: '0.6px',
-                              textTransform: 'uppercase',
-                            }}
-                          >
+                        <div className="pt-4 pb-2">
+                          <span className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium">
                             {group.label}
                           </span>
                         </div>
                         {/* Rows */}
-                        {group.expenses.map((expense, i, arr) => (
-                          <SwipeableRow
-                            key={expense.id}
-                            expense={expense}
-                            onDelete={deleteExpense}
-                            isLast={i === arr.length - 1}
-                          >
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 12,
-                                padding: '8px 0',
-                              }}
+                        <div className="flex flex-col gap-2">
+                          {group.expenses.map((expense, i, arr) => (
+                            <SwipeableRow
+                              key={expense.id}
+                              expense={expense}
+                              onDelete={deleteExpense}
+                              isLast={i === arr.length - 1}
                             >
-                              {/* Icon container */}
-                              <div
-                                style={{
-                                  width: 32, height: 32, borderRadius: 8,
-                                  background: 'var(--color-panel)',
-                                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                  flexShrink: 0,
-                                  color: 'var(--color-ink-2)',
-                                }}
-                              >
-                                <CategoryIcon category={expense.category} className="w-[15px] h-[15px] stroke-[1.5]" />
-                              </div>
-                              {/* Title + meta */}
-                              <div style={{ flex: 1, minWidth: 0 }}>
+                              <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 hover:bg-black/8 dark:hover:bg-white/8 transition-colors">
+                                {/* Icon container */}
+                                <div className="w-10 h-10 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
+                                  <CategoryIcon category={expense.category} className="w-[18px] h-[18px] stroke-[1.5]" />
+                                </div>
+                                {/* Title + meta */}
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-[14px] font-semibold tracking-tight text-[#0a0a0a] dark:text-white truncate">
+                                    {expense.description}
+                                  </div>
+                                  <div className="text-[11px] text-black/40 dark:text-white/40 mt-0.5">
+                                    {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                                  </div>
+                                </div>
+                                {/* Amount */}
                                 <div
-                                  style={{
-                                    fontSize: 13, fontWeight: 500, lineHeight: 1.2,
-                                    color: 'var(--color-ink)',
-                                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                                  }}
+                                  className={[
+                                    'text-[14px] font-semibold tabular-nums flex-shrink-0',
+                                    expense.type === 'expense'
+                                      ? 'text-red-500/90 dark:text-red-400/90'
+                                      : 'text-emerald-600/90 dark:text-emerald-400/90',
+                                  ].join(' ')}
                                 >
-                                  {expense.description}
-                                </div>
-                                <div style={{ fontSize: 11, color: 'var(--color-muted)', marginTop: 2 }}>
-                                  {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                                  {formatSignedExpense(expense)}
                                 </div>
                               </div>
-                              {/* Amount */}
-                              <div
-                                style={{
-                                  fontSize: 13, fontWeight: 600,
-                                  fontVariantNumeric: 'tabular-nums',
-                                  color: expense.type === 'expense' ? 'var(--color-accent)' : 'var(--color-ink)',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {formatSignedExpense(expense)}
-                              </div>
-                            </div>
-                          </SwipeableRow>
-                        ))}
+                            </SwipeableRow>
+                          ))}
+                        </div>
                       </div>
                     ))
                   )}
@@ -310,72 +266,57 @@ export default function Home() {
 
         {/* Expenses Tab */}
         {activeTab === 'expenses' && (
-          <div className="px-[22px]" style={{ paddingTop: 16, paddingBottom: 80 }}>
+          <div className="px-[22px] pt-4 pb-20">
             {expensesLoading ? (
               <div className="flex items-center justify-center py-10">
-                <Loader2 className="w-6 h-6 animate-spin" style={{ color: 'var(--color-muted)' }} />
+                <Loader2 className="w-6 h-6 animate-spin text-black/40 dark:text-white/40" />
               </div>
             ) : expenses.length === 0 ? (
-              <p style={{ color: 'var(--color-muted)', textAlign: 'center', padding: '40px 0', fontSize: 13 }}>
+              <p className="text-black/40 dark:text-white/40 text-center py-10 text-[13px]">
                 No expenses yet
               </p>
             ) : (
               groupExpensesByDate(expenses).map((group) => (
                 <div key={group.label}>
-                  <div style={{ padding: '14px 0 4px' }}>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 10,
-                        color: 'var(--color-muted)',
-                        letterSpacing: '0.6px',
-                        textTransform: 'uppercase',
-                      }}
-                    >
+                  <div className="pt-4 pb-2">
+                    <span className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium">
                       {group.label}
                     </span>
                   </div>
-                  {group.expenses.map((expense, i, arr) => (
-                    <SwipeableRow
-                      key={expense.id}
-                      expense={expense}
-                      onDelete={deleteExpense}
-                      isLast={i === arr.length - 1}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
-                        <div
-                          style={{
-                            width: 32, height: 32, borderRadius: 8,
-                            background: 'var(--color-panel)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            flexShrink: 0, color: 'var(--color-ink-2)',
-                          }}
-                        >
-                          <CategoryIcon category={expense.category} className="w-[15px] h-[15px] stroke-[1.5]" />
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{
-                            fontSize: 13, fontWeight: 500, lineHeight: 1.2,
-                            color: 'var(--color-ink)',
-                            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                          }}>
-                            {expense.description}
+                  <div className="flex flex-col gap-2">
+                    {group.expenses.map((expense, i, arr) => (
+                      <SwipeableRow
+                        key={expense.id}
+                        expense={expense}
+                        onDelete={deleteExpense}
+                        isLast={i === arr.length - 1}
+                      >
+                        <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 hover:bg-black/8 dark:hover:bg-white/8 transition-colors">
+                          <div className="w-10 h-10 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
+                            <CategoryIcon category={expense.category} className="w-[18px] h-[18px] stroke-[1.5]" />
                           </div>
-                          <div style={{ fontSize: 11, color: 'var(--color-muted)', marginTop: 2 }}>
-                            {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                          <div className="flex-1 min-w-0">
+                            <div className="text-[14px] font-semibold tracking-tight text-[#0a0a0a] dark:text-white truncate">
+                              {expense.description}
+                            </div>
+                            <div className="text-[11px] text-black/40 dark:text-white/40 mt-0.5">
+                              {CATEGORY_CONFIG[expense.category].label} · {formatTime(expense.created_at)}
+                            </div>
+                          </div>
+                          <div
+                            className={[
+                              'text-[14px] font-semibold tabular-nums flex-shrink-0',
+                              expense.type === 'expense'
+                                ? 'text-red-500/90 dark:text-red-400/90'
+                                : 'text-emerald-600/90 dark:text-emerald-400/90',
+                            ].join(' ')}
+                          >
+                            {formatSignedExpense(expense)}
                           </div>
                         </div>
-                        <div style={{
-                          fontSize: 13, fontWeight: 600,
-                          fontVariantNumeric: 'tabular-nums',
-                          color: expense.type === 'expense' ? 'var(--color-accent)' : 'var(--color-ink)',
-                          flexShrink: 0,
-                        }}>
-                          {formatSignedExpense(expense)}
-                        </div>
-                      </div>
-                    </SwipeableRow>
-                  ))}
+                      </SwipeableRow>
+                    ))}
+                  </div>
                 </div>
               ))
             )}
@@ -385,56 +326,46 @@ export default function Home() {
         {/* Reports Tab */}
         {activeTab === 'reports' && (
           <div className="flex items-center justify-center py-20">
-            <p style={{ color: 'var(--color-muted)', fontSize: 13 }}>Reports coming soon</p>
+            <p className="text-black/40 dark:text-white/40 text-[13px]">Reports coming soon</p>
           </div>
         )}
 
         {/* Settings Tab */}
         {activeTab === 'settings' && (
-          <div className="px-[22px]" style={{ paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ border: '1px solid var(--color-rule)', borderRadius: 10, padding: '14px 16px' }}>
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-muted)', letterSpacing: '0.6px', textTransform: 'uppercase', marginBottom: 4 }}>
+          <div className="px-[22px] pt-4 pb-20 flex flex-col gap-3">
+            <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-4 py-3.5">
+              <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 mb-1 font-medium">
                 Signed in as
               </p>
-              <p style={{ fontSize: 13, color: 'var(--color-ink)' }}>{user.email}</p>
+              <p className="text-[14px] text-[#0a0a0a] dark:text-white">{user.email}</p>
             </div>
-            <div style={{ border: '1px solid var(--color-rule)', borderRadius: 10, padding: '14px 16px' }}>
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--color-muted)', letterSpacing: '0.6px', textTransform: 'uppercase', marginBottom: 12 }}>
+            <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-4 py-3.5">
+              <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 mb-3 font-medium">
                 Appearance
               </p>
-              <div style={{ display: 'flex', gap: 8 }}>
-                {(['light', 'system', 'dark'] as const).map((option) => (
-                  <button
-                    key={option}
-                    onClick={() => setTheme(option)}
-                    style={{
-                      flex: 1,
-                      padding: '8px 0',
-                      borderRadius: 6,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      letterSpacing: '0.4px',
-                      textTransform: 'uppercase',
-                      cursor: 'pointer',
-                      transition: 'background 120ms, color 120ms, border-color 120ms',
-                      border: theme === option ? '1px solid var(--color-ink)' : '1px solid var(--color-rule)',
-                      background: theme === option ? 'var(--color-ink)' : 'transparent',
-                      color: theme === option ? 'var(--color-paper)' : 'var(--color-muted)',
-                    }}
-                  >
-                    {option === 'system' ? 'Auto' : option === 'light' ? 'Light' : 'Dark'}
-                  </button>
-                ))}
+              <div className="flex gap-2">
+                {(['light', 'system', 'dark'] as const).map((option) => {
+                  const isActive = theme === option;
+                  return (
+                    <button
+                      key={option}
+                      onClick={() => setTheme(option)}
+                      className={[
+                        'flex-1 py-2 rounded-full text-[11px] font-semibold tracking-widest uppercase transition-colors border',
+                        isActive
+                          ? 'bg-[#0a0a0a] text-white border-transparent dark:bg-white/90 dark:text-[#0a0a0a]'
+                          : 'bg-black/5 dark:bg-white/5 border-black/10 dark:border-white/10 text-black/50 dark:text-white/50 hover:bg-black/8 dark:hover:bg-white/8',
+                      ].join(' ')}
+                    >
+                      {option === 'system' ? 'Auto' : option === 'light' ? 'Light' : 'Dark'}
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <button
               onClick={() => signOut()}
-              style={{
-                border: '1px solid var(--color-rule)', borderRadius: 10,
-                padding: '14px 16px', textAlign: 'left',
-                fontSize: 13, fontWeight: 500, color: '#e53e3e',
-                background: 'transparent', cursor: 'pointer',
-              }}
+              className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 px-4 py-3.5 text-left text-[14px] font-medium text-red-500/90 dark:text-red-400/90 hover:bg-black/8 dark:hover:bg-white/8 transition-colors"
             >
               Sign Out
             </button>
@@ -444,12 +375,10 @@ export default function Home() {
 
       {/* ── Tab Bar ── */}
       <nav
-        className="shrink-0 flex"
+        className="shrink-0 flex bg-black/4 dark:bg-white/4 border-t border-black/8 dark:border-white/8 backdrop-blur-xl"
         style={{
           height: 'calc(70px + env(safe-area-inset-bottom, 0px))',
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-          background: 'var(--color-paper)',
-          borderTop: '1px solid var(--color-rule)',
         }}
       >
         {TABS.map((tab) => {
@@ -458,14 +387,12 @@ export default function Home() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className="flex-1 flex items-center justify-center text-[9px] tracking-[0.5px] transition-colors"
-              style={{
-                fontWeight: isActive ? 600 : 500,
-                color: isActive ? 'var(--color-ink)' : 'var(--color-muted)',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-              }}
+              className={[
+                'flex-1 flex items-center justify-center text-[11px] tracking-tight transition-colors',
+                isActive
+                  ? 'text-[#0a0a0a] dark:text-white font-semibold'
+                  : 'text-black/30 dark:text-white/30 font-medium',
+              ].join(' ')}
             >
               {tab.label}
             </button>

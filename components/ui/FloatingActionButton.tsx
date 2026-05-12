@@ -9,31 +9,15 @@ interface FloatingActionButtonProps {
 export function FloatingActionButton({ onClick }: FloatingActionButtonProps) {
   return (
     <div
-      style={{
-        position: 'fixed',
-        bottom: 'calc(92px + env(safe-area-inset-bottom, 0px))',
-        right: 18,
-        zIndex: 40,
-      }}
+      className="fixed right-[18px] z-40"
+      style={{ bottom: 'calc(92px + env(safe-area-inset-bottom, 0px))' }}
     >
       <button
         onClick={onClick}
-        style={{
-          width: 52,
-          height: 52,
-          borderRadius: 26,
-          background: 'var(--color-accent)',
-          boxShadow: '0 6px 16px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.06)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          border: 'none',
-          cursor: 'pointer',
-          flexShrink: 0,
-        }}
         aria-label="Add expense"
+        className="w-[52px] h-[52px] rounded-full flex items-center justify-center bg-[#0a0a0a] text-white dark:bg-white dark:text-[#0a0a0a] hover:opacity-90 active:scale-[0.97] transition-all"
       >
-        <Plus size={22} color="var(--color-paper)" strokeWidth={2} />
+        <Plus size={22} strokeWidth={2} />
       </button>
     </div>
   );

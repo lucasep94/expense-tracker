@@ -8,11 +8,6 @@ interface AuthFormProps {
   onSignUp: (email: string, password: string) => Promise<{ error?: { message: string } | null }>;
 }
 
-const SERIF: React.CSSProperties = {
-  fontFamily: 'var(--font-instrument-serif)',
-  fontStyle: 'italic',
-};
-
 export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -42,10 +37,10 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F5F5F5]" style={{ fontFamily: 'var(--font-inter), Inter, sans-serif' }}>
-      {/* Black header bar */}
-      <header className="bg-black flex items-center px-5 shrink-0" style={{ height: 56 }}>
-        <h1 style={SERIF} className="text-white text-[22px] leading-none">
+    <div className="min-h-dvh flex flex-col bg-[#f5f5f5] dark:bg-[#0a0a0a] font-sans">
+      {/* Header bar */}
+      <header className="flex items-center px-5 shrink-0 h-14 bg-[#0a0a0a] dark:bg-white/5 border-b border-transparent dark:border-white/8">
+        <h1 className="text-white text-[18px] font-bold tracking-tight">
           Expense Tracker
         </h1>
       </header>
@@ -55,36 +50,36 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
         <div className="w-full max-w-[390px]">
           {/* Title */}
           <div className="mb-6">
-            <p className="text-[#AAAAAA] text-[9px] font-medium tracking-[1.5px] mb-2">
-              {isLogin ? 'WELCOME BACK' : 'CREATE ACCOUNT'}
+            <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 mb-2 font-medium">
+              {isLogin ? 'Welcome back' : 'Create account'}
             </p>
-            <h2 style={SERIF} className="text-black text-[32px] leading-none">
+            <h2 className="text-[#0a0a0a] dark:text-white text-[32px] font-bold tracking-tight leading-none">
               {isLogin ? 'Sign in' : 'Sign up'}
             </h2>
           </div>
 
           {/* Form card */}
-          <div className="bg-white">
+          <div className="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 overflow-hidden">
             <form onSubmit={handleSubmit}>
               {/* Email field */}
-              <div className="px-5 pt-5 pb-4 border-b border-[#F0F0F0]">
-                <label className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] block mb-2">
-                  EMAIL
+              <div className="px-5 pt-5 pb-4 border-b border-black/8 dark:border-white/8">
+                <label className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 block mb-2 font-medium">
+                  Email
                 </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your@email.com"
-                  className="w-full text-[#111111] text-[14px] placeholder:text-[#CCCCCC] bg-transparent outline-none"
+                  className="w-full text-[#0a0a0a] dark:text-white text-[14px] placeholder:text-black/30 dark:placeholder:text-white/30 bg-transparent outline-none"
                   required
                 />
               </div>
 
               {/* Password field */}
               <div className="px-5 pt-4 pb-5 relative">
-                <label className="text-[#AAAAAA] text-[9px] font-medium tracking-[1px] block mb-2">
-                  PASSWORD
+                <label className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 block mb-2 font-medium">
+                  Password
                 </label>
                 <div className="flex items-center">
                   <input
@@ -92,14 +87,14 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="flex-1 text-[#111111] text-[14px] placeholder:text-[#CCCCCC] bg-transparent outline-none"
+                    className="flex-1 text-[#0a0a0a] dark:text-white text-[14px] placeholder:text-black/30 dark:placeholder:text-white/30 bg-transparent outline-none"
                     required
                     minLength={6}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="text-[#AAAAAA] hover:text-[#111111] transition-colors ml-3 shrink-0"
+                    className="text-black/40 dark:text-white/40 hover:text-[#0a0a0a] dark:hover:text-white transition-colors ml-3 shrink-0"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -108,14 +103,14 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
 
               {/* Error */}
               {error && (
-                <div className="mx-5 mb-4 px-4 py-3 bg-red-50 border-l-2 border-red-400 text-red-600 text-[12px]">
+                <div className="mx-5 mb-4 px-3 py-2.5 rounded-xl bg-red-500/10 dark:bg-red-400/10 border border-red-500/20 dark:border-red-400/20 text-red-600 dark:text-red-400 text-[12px]">
                   {error}
                 </div>
               )}
 
               {/* Success */}
               {success && (
-                <div className="mx-5 mb-4 px-4 py-3 bg-[#F5F5F5] border-l-2 border-black text-[#111111] text-[12px]">
+                <div className="mx-5 mb-4 px-3 py-2.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-400/10 border border-emerald-500/20 dark:border-emerald-400/20 text-emerald-600 dark:text-emerald-400 text-[12px]">
                   {success}
                 </div>
               )}
@@ -125,17 +120,17 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-black text-white text-[12px] font-semibold py-4 flex items-center justify-center gap-2 hover:bg-[#222222] active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full rounded-full bg-[#0a0a0a] text-white dark:bg-white dark:text-[#0a0a0a] text-[12px] font-semibold tracking-widest uppercase py-3.5 flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {isLogin ? 'SIGN IN' : 'CREATE ACCOUNT'}
+                  {isLogin ? 'Sign in' : 'Create account'}
                 </button>
               </div>
             </form>
           </div>
 
           {/* Toggle */}
-          <p className="mt-4 text-[#AAAAAA] text-[11px] text-center">
+          <p className="mt-4 text-black/40 dark:text-white/40 text-[12px] text-center">
             {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
             <button
               onClick={() => {
@@ -143,7 +138,7 @@ export function AuthForm({ onSignIn, onSignUp }: AuthFormProps) {
                 setError(null);
                 setSuccess(null);
               }}
-              className="text-[#111111] font-semibold hover:underline transition-all"
+              className="text-[#0a0a0a] dark:text-white font-semibold hover:underline transition-all"
             >
               {isLogin ? 'Sign up' : 'Sign in'}
             </button>
