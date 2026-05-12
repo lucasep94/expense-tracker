@@ -2,6 +2,8 @@
 
 import { useId } from 'react';
 
+const EMPTY_POINTS: number[] = [];
+
 interface SparklineChartProps {
   points?: number[];
   width?: number;
@@ -9,7 +11,7 @@ interface SparklineChartProps {
 }
 
 export function SparklineChart({
-  points = [],
+  points = EMPTY_POINTS,
   width = 276,
   height = 56,
 }: SparklineChartProps) {

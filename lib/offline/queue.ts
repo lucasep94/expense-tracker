@@ -1,4 +1,4 @@
-export type MutationType = 'add' | 'update' | 'delete';
+type MutationType = 'add' | 'update' | 'delete';
 
 export interface PendingMutation {
   id: string;
@@ -33,6 +33,3 @@ export function dequeue(id: string): void {
   saveQueue(getQueue().filter((m) => m.id !== id));
 }
 
-export function clearQueue(): void {
-  localStorage.removeItem(QUEUE_KEY);
-}

@@ -136,7 +136,7 @@ export function useExpenses(userId: string | undefined) {
       const queue = getQueue();
       if (queue.length === 0) return;
 
-      for (const mutation of queue) {
+      await Promise.all(queue.map(async (mutation) => {
         try {
           if (mutation.type === 'add') {
             const { localId, ...rest } = mutation;
@@ -159,7 +159,7 @@ export function useExpenses(userId: string | undefined) {
         } catch {
           // Leave mutation in queue to retry next time
         }
-      }
+      }));
     };
 
     window.addEventListener('online', drain);

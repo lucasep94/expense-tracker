@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { type Expense, getSignedAmount } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 
@@ -20,6 +20,8 @@ interface MonthPickerProps {
 
 export function MonthPicker({ isOpen, onClose, selectedMonth, onSelect, expenses }: MonthPickerProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
 
   const months = useMemo(() => {
     const now = new Date();
@@ -45,16 +47,16 @@ export function MonthPicker({ isOpen, onClose, selectedMonth, onSelect, expenses
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+      if (ref.current && !ref.current.contains(e.target as Node)) onCloseRef.current();
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           ref={ref}
           initial={{ opacity: 0, scale: 0.95, y: -6 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -96,7 +98,7 @@ export function MonthPicker({ isOpen, onClose, selectedMonth, onSelect, expenses
               </button>
             );
           })}
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

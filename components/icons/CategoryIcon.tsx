@@ -1,14 +1,13 @@
 'use client';
 
-import { 
-  ShoppingCart, 
-  Car, 
-  FileText, 
-  ShoppingBag, 
-  Tv, 
-  Heart, 
+import {
+  ShoppingCart,
+  Car,
+  FileText,
+  ShoppingBag,
+  Tv,
+  Heart,
   MoreHorizontal,
-  Fuel
 } from 'lucide-react';
 import { ExpenseCategory } from '@/lib/types';
 
@@ -32,6 +31,3 @@ export function CategoryIcon({ category, className = 'w-6 h-6' }: CategoryIconPr
   return <Icon className={className} />;
 }
 
-export function FuelIcon({ className = 'w-6 h-6' }: { className?: string }) {
-  return <Fuel className={className} />;
-}

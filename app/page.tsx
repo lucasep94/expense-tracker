@@ -112,7 +112,7 @@ export default function Home() {
   if (authLoading) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-[#f5f5f5] dark:bg-[#0a0a0a]">
-        <Loader2 className="w-8 h-8 animate-spin text-black/40 dark:text-white/40" />
+        <Loader2 className="size-8 animate-spin text-black/40 dark:text-white/40" />
       </div>
     );
   }
@@ -156,7 +156,7 @@ export default function Home() {
       {/* ── Offline banner ── */}
       {!isOnline && (
         <div className="shrink-0 px-4 py-2 bg-amber-500/90 dark:bg-amber-600/90 text-white text-[12px] font-medium text-center">
-          Offline — changes will sync when back online
+          Offline: changes will sync when back online
         </div>
       )}
       {/* ── Header ── */}
@@ -173,18 +173,18 @@ export default function Home() {
           <div className="flex items-center gap-2">
             <button
               aria-label="Search"
-              className="w-9 h-9 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#0a0a0a] dark:text-white hover:bg-black/8 dark:hover:bg-white/8 transition-colors"
+              className="size-9 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#0a0a0a] dark:text-white hover:bg-black/8 dark:hover:bg-white/8 transition-colors"
             >
               <Search size={16} strokeWidth={1.8} />
             </button>
-            <div className="w-9 h-9 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[11px] font-semibold text-[#0a0a0a] dark:text-white">
+            <div className="size-9 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[11px] font-semibold text-[#0a0a0a] dark:text-white">
               {userInitial}
             </div>
           </div>
         </header>
       ) : (
         <header className="shrink-0 flex items-center px-[22px] h-[58px] border-b border-black/8 dark:border-white/8">
-          <h1 className="text-[18px] font-bold tracking-tight text-[#0a0a0a] dark:text-white">
+          <h1 className="text-[18px] font-semibold tracking-tight text-[#0a0a0a] dark:text-white">
             {activeTab === 'expenses' ? 'Expenses'
               : activeTab === 'reports' ? 'Reports'
               : 'Settings'}
@@ -211,7 +211,7 @@ export default function Home() {
           <div>
             {expensesLoading ? (
               <div className="flex items-center justify-center py-20">
-                <Loader2 className="w-6 h-6 animate-spin text-black/40 dark:text-white/40" />
+                <Loader2 className="size-6 animate-spin text-black/40 dark:text-white/40" />
               </div>
             ) : (
               <>
@@ -280,8 +280,8 @@ export default function Home() {
                             >
                               <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 hover:bg-black/8 dark:hover:bg-white/8 transition-colors">
                                 {/* Icon container */}
-                                <div className="w-10 h-10 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
-                                  <CategoryIcon category={expense.category} className="w-[18px] h-[18px] stroke-[1.5]" />
+                                <div className="size-10 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
+                                  <CategoryIcon category={expense.category} className="size-[18px] stroke-[1.5]" />
                                 </div>
                                 {/* Title + meta */}
                                 <div className="flex-1 min-w-0">
@@ -321,7 +321,7 @@ export default function Home() {
           <div className="px-[22px] pt-4 pb-20">
             {expensesLoading ? (
               <div className="flex items-center justify-center py-10">
-                <Loader2 className="w-6 h-6 animate-spin text-black/40 dark:text-white/40" />
+                <Loader2 className="size-6 animate-spin text-black/40 dark:text-white/40" />
               </div>
             ) : monthExpenses.length === 0 ? (
               <EmptyState
@@ -347,8 +347,8 @@ export default function Home() {
                         onTap={() => openEditModal(expense)}
                       >
                         <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/8 hover:bg-black/8 dark:hover:bg-white/8 transition-colors">
-                          <div className="w-10 h-10 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
-                            <CategoryIcon category={expense.category} className="w-[18px] h-[18px] stroke-[1.5]" />
+                          <div className="size-10 rounded-xl bg-black/8 dark:bg-white/8 border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#0a0a0a] dark:text-white">
+                            <CategoryIcon category={expense.category} className="size-[18px] stroke-[1.5]" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="text-[14px] font-semibold tracking-tight text-[#0a0a0a] dark:text-white truncate">

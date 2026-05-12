@@ -113,7 +113,7 @@ export function MonthlyTrendChart({ expenses, onMonthSelect, selectedYear, selec
       {(() => {
         const sel = months.find(m => m.year === selectedYear && m.month === selectedMonth);
         return sel ? (
-          <p className="mt-3 text-[13px] text-black/40 dark:text-white/40">
+          <p className="mt-3 text-[13px] text-black/40 dark:text-white/40" suppressHydrationWarning>
             <span className="text-[#0a0a0a] dark:text-white font-semibold">{formatCurrency(sel.total)}</span>
             {' '}spent in {new Date(sel.year, sel.month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </p>

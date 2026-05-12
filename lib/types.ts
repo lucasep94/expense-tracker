@@ -36,17 +36,6 @@ export function getSignedAmount(amount: number, type?: ExpenseType | null): numb
   return amount;
 }
 
-export interface MonthlyStats {
-  total: number;
-  percentageChange: number;
-  byCategory: Record<ExpenseCategory, number>;
-}
-
-export interface User {
-  id: string;
-  email: string;
-  created_at: string;
-}
 
 export const CATEGORY_CONFIG: Record<ExpenseCategory, { 
   label: string; 
