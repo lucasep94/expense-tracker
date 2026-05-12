@@ -13,12 +13,14 @@ import SwipeableRow from '@/components/ui/SwipeableRow';
 import { useAuth } from '@/hooks/useAuth';
 import { useExpenses } from '@/hooks/useExpenses';
 import { useBudgets } from '@/hooks/useBudgets';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { Expense, ExpenseInsert, ExpenseCategory, CATEGORY_CONFIG, CATEGORIES, getSignedAmount } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { BottomNav } from '@/components/ui/BottomNav';
 import { MonthPicker } from '@/components/ui/MonthPicker';
 import { CategoryBreakdown } from '@/components/ui/CategoryBreakdown';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MonthlyTrendChart } from '@/components/ui/MonthlyTrendChart';
 
 type Tab = 'dashboard' | 'expenses' | 'reports' | 'settings';
 
@@ -79,6 +81,7 @@ export default function Home() {
     return { year: now.getFullYear(), month: now.getMonth() };
   });
   const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
+  const isOnline = useOnlineStatus();
 
   const stats = getMonthlyStats(selectedMonth.year, selectedMonth.month);
   const sparklinePoints = getSparklineData(selectedMonth.year, selectedMonth.month);
@@ -150,6 +153,12 @@ export default function Home() {
 
   return (
     <div className="h-dvh max-w-[390px] mx-auto flex flex-col bg-[#f5f5f5] dark:bg-[#0a0a0a] font-sans">
+      {/* ── Offline banner ── */}
+      {!isOnline && (
+        <div className="shrink-0 px-4 py-2 bg-amber-500/90 dark:bg-amber-600/90 text-white text-[12px] font-medium text-center">
+          Offline — changes will sync when back online
+        </div>
+      )}
       {/* ── Header ── */}
       {activeTab === 'dashboard' ? (
         <header className="shrink-0 flex items-center justify-between px-[22px] pt-3 pb-2 min-h-[58px]">
@@ -371,11 +380,19 @@ export default function Home() {
 
         {/* Reports Tab */}
         {activeTab === 'reports' && (
-          <div className="px-[22px] pt-4 pb-24">
-            <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium mb-3">
-              {currentPeriod} breakdown
-            </p>
-            <CategoryBreakdown expenses={monthExpenses} budgets={budgets} />
+          <div className="px-[22px] pt-4 pb-24 space-y-4">
+            <MonthlyTrendChart
+              expenses={expenses}
+              selectedYear={selectedMonth.year}
+              selectedMonth={selectedMonth.month}
+              onMonthSelect={(year, month) => setSelectedMonth({ year, month })}
+            />
+            <div>
+              <p className="text-[11px] tracking-widest uppercase text-black/30 dark:text-white/30 font-medium mb-3">
+                {currentPeriod} breakdown
+              </p>
+              <CategoryBreakdown expenses={monthExpenses} budgets={budgets} />
+            </div>
           </div>
         )}
 
