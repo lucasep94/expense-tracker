@@ -27,7 +27,7 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
           <button
             key={id}
             onClick={() => onTabChange(id)}
-            className="relative flex flex-1 flex-col items-center gap-1 py-3"
+            className="relative flex flex-1 flex-col items-center gap-1 pt-3 pb-0"
           >
             {active && (
               <m.div

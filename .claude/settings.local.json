@@ -2,7 +2,16 @@
   "permissions": {
     "allow": [
       "Bash(npx tsc *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(git checkout *)",
+      "Bash(git pull *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(Get-Content C:\\\\repositories\\\\expense-tracker\\\\app\\\\page.tsx)",
+      "Bash(Select-Object -First 120)",
+      "Bash(git push *)",
+      "Bash(gh pr create --title 'feat: empty states + sheet accessibility \\(Phase 3\\)' --body ' *)",
+      "Bash(npm i *)"
     ]
   }
 }
