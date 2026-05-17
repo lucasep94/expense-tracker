@@ -161,7 +161,7 @@ export default function Home() {
       )}
       {/* ── Header ── */}
       {activeTab === 'dashboard' ? (
-        <header className="shrink-0 flex items-center justify-between px-[22px] pt-3 pb-2 min-h-[58px]">
+        <header className="header-safe-top shrink-0 flex items-center justify-between px-[22px] pb-2 min-h-[58px]">
           <div>
             <div className="text-[11px] leading-snug text-black/40 dark:text-white/40">
               Good morning
@@ -183,7 +183,7 @@ export default function Home() {
           </div>
         </header>
       ) : (
-        <header className="shrink-0 flex items-center px-[22px] h-[58px] border-b border-black/8 dark:border-white/8">
+        <header className="header-safe-top shrink-0 flex items-center px-[22px] pb-2 min-h-[58px] border-b border-black/8 dark:border-white/8">
           <h1 className="text-[18px] font-semibold tracking-tight text-[#0a0a0a] dark:text-white">
             {activeTab === 'expenses' ? 'Expenses'
               : activeTab === 'reports' ? 'Reports'
